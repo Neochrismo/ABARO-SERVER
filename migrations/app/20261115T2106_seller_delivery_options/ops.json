@@ -1,0 +1,319 @@
+[
+  {
+    "id": "table.SellerDeliveryOption",
+    "label": "Create table \"SellerDeliveryOption\"",
+    "summary": "Creates table \"SellerDeliveryOption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SellerDeliveryOption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SellerDeliveryOption\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SellerDeliveryOption\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SellerDeliveryOption\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SellerDeliveryOption\"",
+        "sql": "CREATE TABLE \"public\".\"SellerDeliveryOption\" (\n  \"city\" text,\n  \"country\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"currency\" text NOT NULL,\n  \"estimatedDaysMax\" int4 NOT NULL,\n  \"estimatedDaysMin\" int4 NOT NULL,\n  \"fee\" numeric(12,2) NOT NULL,\n  \"id\" text NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  \"profileId\" text NOT NULL,\n  \"region\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"seller_delivery_codes_valid_cff07894\" CHECK (currency ~ '^[A-Z]{3}$' AND country ~ '^[A-Z]{2}$'),\n  CONSTRAINT \"seller_delivery_price_days_valid_9625b394\" CHECK (fee >= 0 AND \"estimatedDaysMin\" > 0 AND \"estimatedDaysMax\" >= \"estimatedDaysMin\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SellerDeliveryOption\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SellerDeliveryOption\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SellerDeliveryOption\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.CheckoutQuote.deliveryPayload",
+    "label": "Add column \"deliveryPayload\" to \"CheckoutQuote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "deliveryPayload",
+        "table": "CheckoutQuote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deliveryPayload\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CheckoutQuote",
+          "deliveryPayload"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deliveryPayload\" on \"CheckoutQuote\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deliveryPayload\"",
+        "sql": "ALTER TABLE \"public\".\"CheckoutQuote\" ADD COLUMN \"deliveryPayload\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deliveryPayload\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CheckoutQuote",
+          "deliveryPayload"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deliveryPayload\" on \"CheckoutQuote\""
+        }
+      },
+      {
+        "description": "verify column \"deliveryPayload\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CheckoutQuote",
+          "deliveryPayload",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerOrder.deliverySnapshot",
+    "label": "Add column \"deliverySnapshot\" to \"SellerOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "deliverySnapshot",
+        "table": "SellerOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deliverySnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "deliverySnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deliverySnapshot\" on \"SellerOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deliverySnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"SellerOrder\" ADD COLUMN \"deliverySnapshot\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deliverySnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "deliverySnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deliverySnapshot\" on \"SellerOrder\""
+        }
+      },
+      {
+        "description": "verify column \"deliverySnapshot\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "deliverySnapshot",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SellerDeliveryOption.SellerDeliveryOption_profileId_idx_d9cdfcaf",
+    "label": "Create index \"SellerDeliveryOption_profileId_idx_d9cdfcaf\" on \"SellerDeliveryOption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SellerDeliveryOption_profileId_idx_d9cdfcaf",
+        "table": "SellerDeliveryOption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SellerDeliveryOption_profileId_idx_d9cdfcaf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SellerDeliveryOption_profileId_idx_d9cdfcaf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SellerDeliveryOption_profileId_idx_d9cdfcaf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SellerDeliveryOption_profileId_idx_d9cdfcaf\"",
+        "sql": "CREATE INDEX \"SellerDeliveryOption_profileId_idx_d9cdfcaf\" ON \"public\".\"SellerDeliveryOption\" (\"profileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SellerDeliveryOption_profileId_idx_d9cdfcaf\" exists on \"SellerDeliveryOption\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SellerDeliveryOption_profileId_idx_d9cdfcaf\"",
+          "i",
+          "I",
+          "\"public\".\"SellerDeliveryOption\"",
+          "btree",
+          "[\"profileId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SellerDeliveryOption.SellerDeliveryOption_profileId_isActive_idx_8934e246",
+    "label": "Create index \"SellerDeliveryOption_profileId_isActive_idx_8934e246\" on \"SellerDeliveryOption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SellerDeliveryOption_profileId_isActive_idx_8934e246",
+        "table": "SellerDeliveryOption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SellerDeliveryOption_profileId_isActive_idx_8934e246\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SellerDeliveryOption_profileId_isActive_idx_8934e246\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SellerDeliveryOption_profileId_isActive_idx_8934e246\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SellerDeliveryOption_profileId_isActive_idx_8934e246\"",
+        "sql": "CREATE INDEX \"SellerDeliveryOption_profileId_isActive_idx_8934e246\" ON \"public\".\"SellerDeliveryOption\" (\"profileId\", \"isActive\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SellerDeliveryOption_profileId_isActive_idx_8934e246\" exists on \"SellerDeliveryOption\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SellerDeliveryOption_profileId_isActive_idx_8934e246\"",
+          "i",
+          "I",
+          "\"public\".\"SellerDeliveryOption\"",
+          "btree",
+          "[\"profileId\",\"isActive\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SellerDeliveryOption.SellerDeliveryOption_profileId_fkey",
+    "label": "Add foreign key \"SellerDeliveryOption_profileId_fkey\" on \"SellerDeliveryOption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SellerDeliveryOption_profileId_fkey",
+        "table": "SellerDeliveryOption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SellerDeliveryOption_profileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SellerDeliveryOption_profileId_fkey",
+          "public",
+          "\"public\".\"SellerDeliveryOption\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SellerDeliveryOption_profileId_fkey\" on \"SellerDeliveryOption\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SellerDeliveryOption_profileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SellerDeliveryOption\"\nADD CONSTRAINT \"SellerDeliveryOption_profileId_fkey\"\nFOREIGN KEY (\"profileId\")\nREFERENCES \"public\".\"SellerProfile\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SellerDeliveryOption_profileId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SellerDeliveryOption_profileId_fkey",
+          "public",
+          "\"public\".\"SellerDeliveryOption\"",
+          "f",
+          "[\"profileId\"]",
+          "\"public\".\"SellerProfile\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

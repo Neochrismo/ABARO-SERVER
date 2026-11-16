@@ -1,0 +1,348 @@
+[
+  {
+    "id": "column.public.Product.clientDraftId",
+    "label": "Add column \"clientDraftId\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "clientDraftId",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"clientDraftId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "clientDraftId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"clientDraftId\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"clientDraftId\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"clientDraftId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"clientDraftId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "clientDraftId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"clientDraftId\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"clientDraftId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "clientDraftId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.mediaReady",
+    "label": "Add column \"mediaReady\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mediaReady",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mediaReady\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "mediaReady"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"mediaReady\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mediaReady\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"mediaReady\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mediaReady\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "mediaReady"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"mediaReady\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"mediaReady\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "mediaReady",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"mediaReady\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "mediaReady",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductMedia.captureSource",
+    "label": "Add column \"captureSource\" to \"ProductMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "captureSource",
+        "table": "ProductMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"captureSource\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductMedia",
+          "captureSource"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"captureSource\" on \"ProductMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"captureSource\"",
+        "sql": "ALTER TABLE \"public\".\"ProductMedia\" ADD COLUMN \"captureSource\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"captureSource\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductMedia",
+          "captureSource"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"captureSource\" on \"ProductMedia\""
+        }
+      },
+      {
+        "description": "verify column \"captureSource\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductMedia",
+          "captureSource",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductMedia.capturedAt",
+    "label": "Add column \"capturedAt\" to \"ProductMedia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "capturedAt",
+        "table": "ProductMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"capturedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductMedia",
+          "capturedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"capturedAt\" on \"ProductMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"capturedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ProductMedia\" ADD COLUMN \"capturedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"capturedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductMedia",
+          "capturedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"capturedAt\" on \"ProductMedia\""
+        }
+      },
+      {
+        "description": "verify column \"capturedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductMedia",
+          "capturedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Product.Product_clientDraftId_key",
+    "label": "Add unique constraint on \"Product\" (clientDraftId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Product_clientDraftId_key",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Product_clientDraftId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Product_clientDraftId_key",
+          "public",
+          "\"public\".\"Product\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Product_clientDraftId_key\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Product_clientDraftId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD CONSTRAINT \"Product_clientDraftId_key\" UNIQUE (\"clientDraftId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Product_clientDraftId_key\" exists on (clientDraftId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Product_clientDraftId_key",
+          "public",
+          "\"public\".\"Product\"",
+          "u",
+          "[\"clientDraftId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ProductMedia.ProductMedia_productId_checksumSha256_key",
+    "label": "Add unique constraint on \"ProductMedia\" (productId, checksumSha256)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProductMedia_productId_checksumSha256_key",
+        "table": "ProductMedia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProductMedia_productId_checksumSha256_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProductMedia_productId_checksumSha256_key",
+          "public",
+          "\"public\".\"ProductMedia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProductMedia_productId_checksumSha256_key\" on \"ProductMedia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProductMedia_productId_checksumSha256_key\"",
+        "sql": "ALTER TABLE \"public\".\"ProductMedia\" ADD CONSTRAINT \"ProductMedia_productId_checksumSha256_key\" UNIQUE (\"productId\", \"checksumSha256\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProductMedia_productId_checksumSha256_key\" exists on (productId, checksumSha256)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProductMedia_productId_checksumSha256_key",
+          "public",
+          "\"public\".\"ProductMedia\"",
+          "u",
+          "[\"productId\",\"checksumSha256\"]"
+        ]
+      }
+    ]
+  }
+]

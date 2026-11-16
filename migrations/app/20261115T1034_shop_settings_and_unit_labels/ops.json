@@ -1,0 +1,615 @@
+[
+  {
+    "id": "table.ShopChangeRequest",
+    "label": "Create table \"ShopChangeRequest\"",
+    "summary": "Creates table \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ShopChangeRequest\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ShopChangeRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ShopChangeRequest\"",
+        "sql": "CREATE TABLE \"public\".\"ShopChangeRequest\" (\n  \"activeRequestKey\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"currentDetails\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"profileId\" text NOT NULL,\n  \"proposedDetails\" text,\n  \"reason\" text NOT NULL,\n  \"requestedById\" text NOT NULL,\n  \"reviewNote\" text,\n  \"reviewedAt\" timestamptz(3),\n  \"reviewedById\" text,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"type\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ShopChangeRequest_status_check_57fe5f48\" CHECK (\"status\" IN ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED')),\n  CONSTRAINT \"ShopChangeRequest_type_check_f403d961\" CHECK (\"type\" IN ('EDIT', 'DELETE'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ShopChangeRequest\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ShopChangeRequest\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.unitLabel",
+    "label": "Add column \"unitLabel\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "unitLabel",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unitLabel\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "unitLabel"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unitLabel\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"unitLabel\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"unitLabel\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unitLabel\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "unitLabel"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unitLabel\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"unitLabel\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "unitLabel",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerProfile.deletedAt",
+    "label": "Add column \"deletedAt\" to \"SellerProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "SellerProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"SellerProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"public\".\"SellerProfile\" ADD COLUMN \"deletedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"SellerProfile\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "deletedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ShopChangeRequest.ShopChangeRequest_activeRequestKey_key",
+    "label": "Add unique constraint on \"ShopChangeRequest\" (activeRequestKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ShopChangeRequest_activeRequestKey_key",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ShopChangeRequest_activeRequestKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_activeRequestKey_key",
+          "public",
+          "\"public\".\"ShopChangeRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ShopChangeRequest_activeRequestKey_key\" on \"ShopChangeRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ShopChangeRequest_activeRequestKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"ShopChangeRequest\" ADD CONSTRAINT \"ShopChangeRequest_activeRequestKey_key\" UNIQUE (\"activeRequestKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ShopChangeRequest_activeRequestKey_key\" exists on (activeRequestKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_activeRequestKey_key",
+          "public",
+          "\"public\".\"ShopChangeRequest\"",
+          "u",
+          "[\"activeRequestKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ShopChangeRequest.ShopChangeRequest_profileId_idx_d9cdfcaf",
+    "label": "Create index \"ShopChangeRequest_profileId_idx_d9cdfcaf\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ShopChangeRequest_profileId_idx_d9cdfcaf",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ShopChangeRequest_profileId_idx_d9cdfcaf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_profileId_idx_d9cdfcaf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ShopChangeRequest_profileId_idx_d9cdfcaf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ShopChangeRequest_profileId_idx_d9cdfcaf\"",
+        "sql": "CREATE INDEX \"ShopChangeRequest_profileId_idx_d9cdfcaf\" ON \"public\".\"ShopChangeRequest\" (\"profileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ShopChangeRequest_profileId_idx_d9cdfcaf\" exists on \"ShopChangeRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_profileId_idx_d9cdfcaf\"",
+          "i",
+          "I",
+          "\"public\".\"ShopChangeRequest\"",
+          "btree",
+          "[\"profileId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ShopChangeRequest.ShopChangeRequest_requestedById_createdAt_idx_760c8d91",
+    "label": "Create index \"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ShopChangeRequest_requestedById_createdAt_idx_760c8d91",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\"",
+        "sql": "CREATE INDEX \"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\" ON \"public\".\"ShopChangeRequest\" (\"requestedById\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\" exists on \"ShopChangeRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_requestedById_createdAt_idx_760c8d91\"",
+          "i",
+          "I",
+          "\"public\".\"ShopChangeRequest\"",
+          "btree",
+          "[\"requestedById\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ShopChangeRequest.ShopChangeRequest_requestedById_idx_f9a56c66",
+    "label": "Create index \"ShopChangeRequest_requestedById_idx_f9a56c66\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ShopChangeRequest_requestedById_idx_f9a56c66",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ShopChangeRequest_requestedById_idx_f9a56c66\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_requestedById_idx_f9a56c66\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ShopChangeRequest_requestedById_idx_f9a56c66\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ShopChangeRequest_requestedById_idx_f9a56c66\"",
+        "sql": "CREATE INDEX \"ShopChangeRequest_requestedById_idx_f9a56c66\" ON \"public\".\"ShopChangeRequest\" (\"requestedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ShopChangeRequest_requestedById_idx_f9a56c66\" exists on \"ShopChangeRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_requestedById_idx_f9a56c66\"",
+          "i",
+          "I",
+          "\"public\".\"ShopChangeRequest\"",
+          "btree",
+          "[\"requestedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ShopChangeRequest.ShopChangeRequest_reviewedById_idx_e2835478",
+    "label": "Create index \"ShopChangeRequest_reviewedById_idx_e2835478\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ShopChangeRequest_reviewedById_idx_e2835478",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ShopChangeRequest_reviewedById_idx_e2835478\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_reviewedById_idx_e2835478\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ShopChangeRequest_reviewedById_idx_e2835478\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ShopChangeRequest_reviewedById_idx_e2835478\"",
+        "sql": "CREATE INDEX \"ShopChangeRequest_reviewedById_idx_e2835478\" ON \"public\".\"ShopChangeRequest\" (\"reviewedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ShopChangeRequest_reviewedById_idx_e2835478\" exists on \"ShopChangeRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_reviewedById_idx_e2835478\"",
+          "i",
+          "I",
+          "\"public\".\"ShopChangeRequest\"",
+          "btree",
+          "[\"reviewedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ShopChangeRequest.ShopChangeRequest_status_createdAt_idx_58610442",
+    "label": "Create index \"ShopChangeRequest_status_createdAt_idx_58610442\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ShopChangeRequest_status_createdAt_idx_58610442",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ShopChangeRequest_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ShopChangeRequest_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ShopChangeRequest_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"ShopChangeRequest_status_createdAt_idx_58610442\" ON \"public\".\"ShopChangeRequest\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ShopChangeRequest_status_createdAt_idx_58610442\" exists on \"ShopChangeRequest\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ShopChangeRequest_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"ShopChangeRequest\"",
+          "btree",
+          "[\"status\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ShopChangeRequest.ShopChangeRequest_profileId_fkey",
+    "label": "Add foreign key \"ShopChangeRequest_profileId_fkey\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ShopChangeRequest_profileId_fkey",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ShopChangeRequest_profileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_profileId_fkey",
+          "public",
+          "\"public\".\"ShopChangeRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ShopChangeRequest_profileId_fkey\" on \"ShopChangeRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ShopChangeRequest_profileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ShopChangeRequest\"\nADD CONSTRAINT \"ShopChangeRequest_profileId_fkey\"\nFOREIGN KEY (\"profileId\")\nREFERENCES \"public\".\"SellerProfile\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ShopChangeRequest_profileId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_profileId_fkey",
+          "public",
+          "\"public\".\"ShopChangeRequest\"",
+          "f",
+          "[\"profileId\"]",
+          "\"public\".\"SellerProfile\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ShopChangeRequest.ShopChangeRequest_requestedById_fkey",
+    "label": "Add foreign key \"ShopChangeRequest_requestedById_fkey\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ShopChangeRequest_requestedById_fkey",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ShopChangeRequest_requestedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"ShopChangeRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ShopChangeRequest_requestedById_fkey\" on \"ShopChangeRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ShopChangeRequest_requestedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ShopChangeRequest\"\nADD CONSTRAINT \"ShopChangeRequest_requestedById_fkey\"\nFOREIGN KEY (\"requestedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ShopChangeRequest_requestedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"ShopChangeRequest\"",
+          "f",
+          "[\"requestedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ShopChangeRequest.ShopChangeRequest_reviewedById_fkey",
+    "label": "Add foreign key \"ShopChangeRequest_reviewedById_fkey\" on \"ShopChangeRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ShopChangeRequest_reviewedById_fkey",
+        "table": "ShopChangeRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ShopChangeRequest_reviewedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_reviewedById_fkey",
+          "public",
+          "\"public\".\"ShopChangeRequest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ShopChangeRequest_reviewedById_fkey\" on \"ShopChangeRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ShopChangeRequest_reviewedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ShopChangeRequest\"\nADD CONSTRAINT \"ShopChangeRequest_reviewedById_fkey\"\nFOREIGN KEY (\"reviewedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ShopChangeRequest_reviewedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ShopChangeRequest_reviewedById_fkey",
+          "public",
+          "\"public\".\"ShopChangeRequest\"",
+          "f",
+          "[\"reviewedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

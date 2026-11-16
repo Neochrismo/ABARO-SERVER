@@ -1,0 +1,775 @@
+[
+  {
+    "id": "column.public.Conversation.orderKey",
+    "label": "Add column \"orderKey\" to \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "orderKey",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"orderKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "orderKey"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"orderKey\" on \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"orderKey\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD COLUMN \"orderKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"orderKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "orderKey"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"orderKey\" on \"Conversation\""
+        }
+      },
+      {
+        "description": "verify column \"orderKey\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "orderKey",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.DeliveryPlan.bookingHistory",
+    "label": "Add column \"bookingHistory\" to \"DeliveryPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "bookingHistory",
+        "table": "DeliveryPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"bookingHistory\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingHistory"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"bookingHistory\" on \"DeliveryPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"bookingHistory\"",
+        "sql": "ALTER TABLE \"public\".\"DeliveryPlan\" ADD COLUMN \"bookingHistory\" text DEFAULT '[]' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"bookingHistory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingHistory"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"bookingHistory\" on \"DeliveryPlan\""
+        }
+      },
+      {
+        "description": "verify column \"bookingHistory\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingHistory",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"bookingHistory\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingHistory",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.DeliveryPlan.bookingNote",
+    "label": "Add column \"bookingNote\" to \"DeliveryPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "bookingNote",
+        "table": "DeliveryPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"bookingNote\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"bookingNote\" on \"DeliveryPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"bookingNote\"",
+        "sql": "ALTER TABLE \"public\".\"DeliveryPlan\" ADD COLUMN \"bookingNote\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"bookingNote\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"bookingNote\" on \"DeliveryPlan\""
+        }
+      },
+      {
+        "description": "verify column \"bookingNote\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingNote",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.DeliveryPlan.bookingStatus",
+    "label": "Add column \"bookingStatus\" to \"DeliveryPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "bookingStatus",
+        "table": "DeliveryPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"bookingStatus\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingStatus"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"bookingStatus\" on \"DeliveryPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"bookingStatus\"",
+        "sql": "ALTER TABLE \"public\".\"DeliveryPlan\" ADD COLUMN \"bookingStatus\" text DEFAULT 'REQUESTED' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"bookingStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingStatus"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"bookingStatus\" on \"DeliveryPlan\""
+        }
+      },
+      {
+        "description": "verify column \"bookingStatus\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingStatus",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"bookingStatus\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "bookingStatus",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.DeliveryPlan.routeSnapshot",
+    "label": "Add column \"routeSnapshot\" to \"DeliveryPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "routeSnapshot",
+        "table": "DeliveryPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"routeSnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "routeSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"routeSnapshot\" on \"DeliveryPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"routeSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"DeliveryPlan\" ADD COLUMN \"routeSnapshot\" text DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"routeSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "routeSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"routeSnapshot\" on \"DeliveryPlan\""
+        }
+      },
+      {
+        "description": "verify column \"routeSnapshot\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "routeSnapshot",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"routeSnapshot\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "DeliveryPlan",
+          "routeSnapshot",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.originCity",
+    "label": "Add column \"originCity\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "originCity",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"originCity\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originCity"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"originCity\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"originCity\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"originCity\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"originCity\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originCity"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"originCity\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"originCity\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originCity",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.originCountry",
+    "label": "Add column \"originCountry\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "originCountry",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"originCountry\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originCountry"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"originCountry\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"originCountry\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"originCountry\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"originCountry\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originCountry"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"originCountry\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"originCountry\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originCountry",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.originRegion",
+    "label": "Add column \"originRegion\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "originRegion",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"originRegion\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originRegion"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"originRegion\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"originRegion\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"originRegion\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"originRegion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originRegion"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"originRegion\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"originRegion\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "originRegion",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Message.clientId",
+    "label": "Add column \"clientId\" to \"Message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "clientId",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"clientId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "clientId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"clientId\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"clientId\"",
+        "sql": "ALTER TABLE \"public\".\"Message\" ADD COLUMN \"clientId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"clientId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "clientId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"clientId\" on \"Message\""
+        }
+      },
+      {
+        "description": "verify column \"clientId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Message",
+          "clientId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerProfile.pickupLocation",
+    "label": "Add column \"pickupLocation\" to \"SellerProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pickupLocation",
+        "table": "SellerProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pickupLocation\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "pickupLocation"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"pickupLocation\" on \"SellerProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pickupLocation\"",
+        "sql": "ALTER TABLE \"public\".\"SellerProfile\" ADD COLUMN \"pickupLocation\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pickupLocation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "pickupLocation"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"pickupLocation\" on \"SellerProfile\""
+        }
+      },
+      {
+        "description": "verify column \"pickupLocation\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "pickupLocation",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Conversation.Conversation_orderKey_key",
+    "label": "Add unique constraint on \"Conversation\" (orderKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Conversation_orderKey_key",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Conversation_orderKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_orderKey_key",
+          "public",
+          "\"public\".\"Conversation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Conversation_orderKey_key\" on \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Conversation_orderKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD CONSTRAINT \"Conversation_orderKey_key\" UNIQUE (\"orderKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Conversation_orderKey_key\" exists on (orderKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Conversation_orderKey_key",
+          "public",
+          "\"public\".\"Conversation\"",
+          "u",
+          "[\"orderKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.DeliveryPlan.DeliveryPlan_bookingStatus_check_5a73e98a",
+    "label": "Add check constraint \"DeliveryPlan_bookingStatus_check_5a73e98a\" on \"DeliveryPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "DeliveryPlan_bookingStatus_check_5a73e98a",
+        "table": "DeliveryPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DeliveryPlan_bookingStatus_check_5a73e98a\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DeliveryPlan_bookingStatus_check_5a73e98a",
+          "public",
+          "\"public\".\"DeliveryPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DeliveryPlan_bookingStatus_check_5a73e98a\" on \"DeliveryPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"DeliveryPlan_bookingStatus_check_5a73e98a\"",
+        "sql": "ALTER TABLE \"public\".\"DeliveryPlan\" ADD CONSTRAINT \"DeliveryPlan_bookingStatus_check_5a73e98a\" CHECK (\"bookingStatus\" IN ('REQUESTED', 'ACCEPTED', 'DECLINED', 'COLLECTED', 'IN_TRANSIT', 'DELIVERED', 'ISSUE', 'CANCELLED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"DeliveryPlan_bookingStatus_check_5a73e98a\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "DeliveryPlan_bookingStatus_check_5a73e98a",
+          "public",
+          "\"public\".\"DeliveryPlan\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Message.Message_conversationId_clientId_key",
+    "label": "Add unique constraint on \"Message\" (conversationId, clientId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Message_conversationId_clientId_key",
+        "table": "Message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Message_conversationId_clientId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Message_conversationId_clientId_key",
+          "public",
+          "\"public\".\"Message\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Message_conversationId_clientId_key\" on \"Message\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Message_conversationId_clientId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Message\" ADD CONSTRAINT \"Message_conversationId_clientId_key\" UNIQUE (\"conversationId\", \"clientId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Message_conversationId_clientId_key\" exists on (conversationId, clientId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Message_conversationId_clientId_key",
+          "public",
+          "\"public\".\"Message\"",
+          "u",
+          "[\"conversationId\",\"clientId\"]"
+        ]
+      }
+    ]
+  }
+]

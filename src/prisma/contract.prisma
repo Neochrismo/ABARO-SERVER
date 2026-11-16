@@ -1,0 +1,1833 @@
+// use prisma-8
+//
+// PostgreSQL-oriented Prisma 8 contract for an agricultural marketplace.
+// The money journal is double-entry:
+// every posted LedgerTransaction must have debit postings equal to credit
+// postings in the same currency. The currency links are constrained below;
+// balance equality must be checked in the posting transaction. Contact
+// normalization, authorization, stock reservation, review eligibility, and
+// cached-balance updates also belong in transactional app logic.
+// Row-local checks use @@check (PostgreSQL).
+
+enum AccountWorkspace {
+  BUYER
+  SELLER
+  LOGISTICS
+}
+
+enum LogisticsScope {
+  LOCAL
+  NATIONAL
+  INTERNATIONAL
+}
+
+enum Role {
+  BUYER
+  SELLER
+  LOGISTICS_PROVIDER
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum SellerVerificationState {
+  DRAFT
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+  EXPIRED
+}
+
+enum SellerKind {
+  INDIVIDUAL
+  BUSINESS
+}
+
+enum KycDocumentType {
+  GOVERNMENT_ID
+  NATIONAL_ID
+  PASSPORT
+  DRIVERS_LICENSE
+  BUSINESS_REGISTRATION
+  ADDRESS_PROOF
+  TAX_DOCUMENT
+  COOPERATIVE_MEMBERSHIP
+  FARM_PROOF
+  SELFIE
+  OTHER
+}
+
+enum KycDocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OtpChannel {
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum OtpPurpose {
+  VERIFY_EMAIL
+  VERIFY_PHONE
+  PASSWORD_RESET
+  LOGIN
+}
+
+enum ListingReviewStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+  SUSPENDED
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum AgriculturalUnit {
+  KG
+  GRAM
+  TONNE
+  BAG
+  SACK
+  BASKET
+  BUNCH
+  CRATE
+  PIECE
+  LITRE
+  BUNDLE
+  OTHER
+}
+
+enum CheckoutPaymentStatus {
+  UNPAID
+  PAID
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  PARTIALLY_SHIPPED
+  SHIPPED
+  PARTIALLY_DELIVERED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  DISPUTED
+}
+
+enum SellerOrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum DeliveryMethod {
+  PLATFORM_LOGISTICS
+  BUYER_SELECTED_LOGISTICS
+  SELLER_ARRANGED
+  SELLER_DELIVERY
+}
+
+// PAID_TO_CARRIER_OUTSIDE_PLATFORM is recorded for transparency, but that
+// amount is outside website wallet protection. Prefer checkout collection.
+enum DeliveryChargeMode {
+  INCLUDED_IN_PRODUCT_PRICE
+  PAID_ON_PLATFORM
+  PAID_TO_CARRIER_OUTSIDE_PLATFORM
+}
+
+enum DeliveryQuoteStatus {
+  AVAILABLE
+  SELECTED
+  EXPIRED
+  DECLINED
+}
+
+enum LogisticsFeeStatus {
+  PENDING
+  CREDITED
+  REVERSED
+}
+
+enum ShipmentStatus {
+  PREPARING
+  READY_FOR_PICKUP
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERY_ATTEMPTED
+  DELIVERED
+  LOST
+  DAMAGED
+  RETURNED
+  CANCELLED
+}
+
+enum ShipmentEventType {
+  LABEL_CREATED
+  PICKUP_SCHEDULED
+  PICKED_UP
+  IN_TRANSIT
+  DELAYED
+  DELIVERY_ATTEMPTED
+  DELIVERED
+  LOST
+  DAMAGED
+  RETURNED
+  NOTE
+}
+
+enum EscrowStatus {
+  HELD
+  PARTIALLY_RELEASED
+  RELEASED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  DISPUTED
+}
+
+enum WalletFundingStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum WalletWithdrawalStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum WalletTransferStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum InventoryReservationStatus {
+  ACTIVE
+  COMMITTED
+  RELEASED
+  EXPIRED
+}
+
+enum LedgerAccountKind {
+  USER_WALLET
+  ESCROW
+  PLATFORM_FEE
+  PAYMENT_CLEARING
+  PAYOUT_CLEARING
+}
+
+enum LedgerTransactionType {
+  WALLET_FUNDING
+  ORDER_PAYMENT
+  ESCROW_RELEASE
+  REFUND
+  WALLET_TRANSFER
+  WITHDRAWAL
+  LOGISTICS_FEE_REVERSAL
+  ADMIN_ADJUSTMENT
+  REVERSAL
+}
+
+enum LedgerSide {
+  DEBIT
+  CREDIT
+}
+
+enum ReportReason {
+  FRAUD
+  COUNTERFEIT_OR_MISREPRESENTED
+  NON_DELIVERY
+  POOR_QUALITY
+  HARASSMENT_OR_ABUSE
+  SAFETY_CONCERN
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  UPHELD
+  DISMISSED
+}
+
+enum DisputeStatus {
+  OPEN
+  REVIEWING
+  SELLER_RESPONDED
+  WAITING_FOR_BUYER
+  WAITING_FOR_SELLER
+  RESOLVED_FOR_BUYER
+  RESOLVED_FOR_SELLER
+  RESOLVED_SPLIT
+  CLOSED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  ABANDONED
+  EXPIRED
+}
+
+enum ProductMediaType {
+  IMAGE
+  SHORT_VIDEO
+  LIVE_REPLAY
+}
+
+enum MediaProcessingStatus {
+  UPLOADING
+  QUARANTINED
+  PROCESSING
+  READY
+  REJECTED
+  DELETED
+}
+
+enum LiveVideoStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+  CANCELLED
+  FAILED
+}
+
+enum UserAccessEventType {
+  LOGIN
+  LOGOUT
+  ACCESS
+  SECURITY_ALERT
+}
+
+model User {
+  reviewReports ReviewReport[]
+  disputeReplies DisputeReply[]
+  disputeEvidenceUploads DisputeEvidence[]
+  notifications Notification[]
+  primaryWorkspace AccountWorkspace @default(BUYER)
+  id                    String             @id @onCreate(uuid())
+  // Share this opaque identifier only for internal wallet-to-wallet transfers.
+  publicAccountNumber   String             @unique @onCreate(nanoid(21))
+  name                  String
+  email                 String?            @unique
+  phone                 String?            @unique
+  passwordHash          String
+  emailVerifiedAt       DateTime?
+  phoneVerifiedAt       DateTime?
+  identityVerificationStatus VerificationStatus @default(PENDING)
+  isActive              Boolean            @default(true)
+
+  roles                 UserRole[]
+  sellerProfile         SellerProfile? @relation("SellerOwner")
+  products              Product[]          @relation("SellerProducts")
+  orders                Order[]            @relation("BuyerOrders")
+  checkoutQuotes        CheckoutQuote[]
+  sellerOrders          SellerOrder[]      @relation("SellerOrders")
+  wallets               Wallet[]
+  cart                  Cart?
+  otpCodes              OtpCode[]
+  refreshTokens         RefreshToken[]
+  identityDocuments     IdentityDocument[] @relation("DocumentSubject")
+  identityDocumentsReviewed IdentityDocument[] @relation("DocumentReviewer")
+  productMediaUploads   ProductMedia[]     @relation("ProductMediaUploader")
+  liveVideoSessions     LiveVideoSession[] @relation("SellerLiveSessions")
+  logisticsProfile      LogisticsProvider?
+  buyerConversations    Conversation[]     @relation("ConversationBuyer")
+  sellerConversations   Conversation[]     @relation("ConversationSeller")
+  sentMessages          Message[]          @relation("MessageSender")
+  shipmentEvents        ShipmentEvent[]    @relation("ShipmentEventActor")
+  logisticsReviewsGiven LogisticsReview[]  @relation("LogisticsReviewer")
+  accessEvents          UserAccessEvent[]
+  reportsFiled          Report[]           @relation("BuyerReports")
+  reportsReceived       Report[]           @relation("SellerReports")
+  reportsResolved       Report[]           @relation("ReportResolver")
+  disputesOpened        Dispute[]          @relation("DisputeOpener")
+  disputesResolved      Dispute[]          @relation("DisputeResolver")
+  shopChangeRequests    ShopChangeRequest[] @relation("ShopChangeRequester")
+  shopChangeReviews     ShopChangeRequest[] @relation("ShopChangeReviewer")
+  listingReviews        Product[] @relation("ListingReviewer")
+  shopVerifications     SellerProfile[] @relation("ShopVerifier")
+  auditLogs             AuditLog[]         @relation("AuditActor")
+
+  createdAt             DateTime           @default(now()) @onCreate(now())
+  updatedAt             temporal.UpdatedAt
+
+  @@index([isActive, emailVerifiedAt, phoneVerifiedAt])
+  @@check(expression: sql`email IS NOT NULL OR phone IS NOT NULL`, name: "user_has_contact_method")
+}
+
+model UserRole {
+  id        String   @id @onCreate(uuid())
+  userId    String
+  role      Role
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@unique([userId, role])
+}
+
+// One profile represents an individual seller or a business/store seller.
+model SellerProfile {
+  pickupLocation String?
+  dashboardEnabled Boolean @default(false)
+  id                 String             @id @onCreate(uuid())
+  sellerId           String             @unique
+  kind               SellerKind
+  displayName        String
+  slug               String             @unique
+  description        String?
+  logoUrl            String?
+  country            String
+  state              String?
+  lga                String?
+  deletedAt          DateTime?
+  changeRequests     ShopChangeRequest[]
+  verificationStatus VerificationStatus @default(PENDING)
+  verificationNote   String?
+  verifiedAt         DateTime?
+  verifiedById       String?
+  verifiedBy         User? @relation("ShopVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  ratingAvg          Float              @default(0.0)
+  ratingCount        Int                @default(0)
+  reportCount        Int                @default(0)
+  riskLevel          RiskLevel          @default(MEDIUM)
+
+  seller             User               @relation("SellerOwner", fields: [sellerId], references: [id], onDelete: Restrict)
+  verificationSubmissions SellerVerificationSubmission[]
+  listingQuotaEvents ListingQuotaEvent[]
+  deliveryOptions SellerDeliveryOption[]
+  identityDocuments  IdentityDocument[]
+  createdAt          DateTime            @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  @@check(expression: sql`"ratingCount" >= 0 AND "reportCount" >= 0 AND "ratingAvg" >= 0 AND "ratingAvg" <= 5`, name: "seller_profile_metrics_valid")
+}
+
+// Private seller evidence is encrypted on disk; no public product-media links.
+model SellerVerificationSubmission {
+  id String @id @onCreate(uuid())
+  profileId String
+  profile SellerProfile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  state SellerVerificationState @default(DRAFT)
+  activeDraftKey String? @unique
+  profileSnapshot String
+  country String
+  sellerKind SellerKind
+  challenge String
+  challengeExpiresAt DateTime
+  numberCiphertext String?
+  numberLast4 String?
+  evidence String @default("{}")
+  consentVersion String?
+  submittedAt DateTime?
+  reviewedById String?
+  reviewedAt DateTime?
+  reviewNote String?
+  retentionExpiresAt DateTime
+  purgedAt DateTime?
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([profileId, createdAt])
+  @@index([state, submittedAt])
+}
+
+// First submissions consume a permanent monthly slot even if archived later.
+model ListingQuotaEvent {
+  id String @id @onCreate(uuid())
+  profileId String
+  profile SellerProfile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  productId String @unique
+  subcategoryId String
+  period String
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([profileId, subcategoryId, period])
+}
+
+// Seller-provided delivery services: a single fee per seller sub-order.
+model SellerDeliveryOption {
+  id String @id @onCreate(uuid())
+  profileId String
+  profile SellerProfile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  name String
+  country String
+  region String?
+  city String?
+  currency String
+  fee Decimal(precision: 12, scale: 2)
+  estimatedDaysMin Int
+  estimatedDaysMax Int
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([profileId, isActive])
+  @@check(expression: sql`fee >= 0 AND "estimatedDaysMin" > 0 AND "estimatedDaysMax" >= "estimatedDaysMin"`, name: "seller_delivery_price_days_valid")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$' AND country ~ '^[A-Z]{2}$'`, name: "seller_delivery_codes_valid")
+}
+
+// Identity documents for buyers or sellers. The image lives in a private,
+// encrypted object-storage bucket; the database stores only its object key.
+model IdentityDocument {
+  id                       String            @id @onCreate(uuid())
+  userId                   String
+  sellerProfileId          String?
+  type                     KycDocumentType
+  storageProvider          String
+  bucketName               String
+  objectKey                String
+  // Only store encrypted number data when verification truly requires retention.
+  documentNumberCiphertext String?
+  documentNumberLast4      String?
+  verificationProvider     String?
+  providerReference        String?
+  status                   KycDocumentStatus @default(PENDING)
+  reviewedById             String?
+  reviewedAt               DateTime?
+  rejectionReason          String?
+  retentionExpiresAt       DateTime?
+
+  user                     User              @relation("DocumentSubject", fields: [userId], references: [id], onDelete: Restrict)
+  sellerProfile            SellerProfile?    @relation(fields: [sellerProfileId], references: [id], onDelete: Restrict)
+  reviewedBy               User?             @relation("DocumentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt                DateTime          @default(now()) @onCreate(now())
+  updatedAt                temporal.UpdatedAt
+
+  @@unique([storageProvider, bucketName, objectKey])
+  @@index([userId, status])
+  @@index([sellerProfileId, status])
+  @@index([retentionExpiresAt])
+  @@check(expression: sql`status <> 'REJECTED' OR "rejectionReason" IS NOT NULL`, name: "rejected_kyc_document_has_reason")
+}
+
+model OtpCode {
+  id         String     @id @onCreate(uuid())
+  userId     String
+  channel    OtpChannel
+  purpose    OtpPurpose
+  destination String
+  // HMAC/hash the short code with a server secret; never store the code itself.
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int        @default(0)
+  maxAttempts Int       @default(5)
+  consumedAt DateTime?
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now()) @onCreate(now())
+
+  @@index([userId, purpose, expiresAt])
+  @@check(expression: sql`attempts >= 0 AND "maxAttempts" > 0`, name: "otp_attempt_limits_valid")
+}
+
+// Store only a hash of the refresh token. Put the raw token in a secure,
+// HttpOnly, SameSite cookie and rotate/revoke it in the application.
+model RefreshToken {
+  id         String    @id @onCreate(uuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  userAgent  String?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now()) @onCreate(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Category {
+  id                  String        @id @onCreate(uuid())
+  name                String        @unique
+  slug                String        @unique
+  representativeImage String?
+  sortOrder           Int           @default(0)
+  subcategories       Subcategory[]
+  createdAt           DateTime      @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+}
+
+model Subcategory {
+  id         String    @id @onCreate(uuid())
+  name       String
+  slug       String
+  image      String?
+  sortOrder  Int       @default(0)
+  categoryId String
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  products   Product[]
+  catalogueProducts CatalogueProduct[]
+  createdAt  DateTime  @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+
+  @@unique([categoryId, slug])
+}
+
+// Shared product identity used to compare offers from different sellers.
+model CatalogueProduct {
+  browsingVisits CatalogueProductVisit[]
+  id                  String       @id @onCreate(uuid())
+  name                String
+  slug                String       @unique
+  commonName          String?
+  description         String
+  representativeImage String?
+  subcategoryId       String
+  subcategory         Subcategory  @relation(fields: [subcategoryId], references: [id], onDelete: Restrict)
+  listings            Product[]
+  createdAt           DateTime     @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([id, subcategoryId])
+  @@index([subcategoryId, name])
+}
+
+enum ListingDeliveryMode {
+  FLEXIBLE
+  SELLER_DELIVERY
+  PLATFORM_OPTIONS
+}
+
+model Product {
+  deliveryMode ListingDeliveryMode @default(FLEXIBLE)
+  reviewStatus     ListingReviewStatus @default(DRAFT)
+  reviewNote       String?
+  reviewedAt       DateTime?
+  reviewedById     String?
+  reviewedBy       User? @relation("ListingReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  clientDraftId    String?          @unique
+  mediaReady       Boolean          @default(false)
+  id               String           @id @onCreate(uuid())
+  title            String
+  slug             String
+  description      String
+  sku              String?
+  // Seller-specified grade, for example Grade A; optional when not applicable.
+  grade            String?
+  // Price is for one unit; stock and order quantities support fractional units.
+  price            Decimal(precision: 12, scale: 2)
+  currency         String
+  unitLabel        String?
+  unit             AgriculturalUnit
+  minOrderQuantity Decimal(precision: 12, scale: 3) @default(1)
+  stockQuantity    Decimal(precision: 12, scale: 3) @default(0)
+  reservedQuantity Decimal(precision: 12, scale: 3) @default(0)
+  images           String[]
+  deliveryRates    ProductDeliveryRate[]
+  averageRating    Float            @default(0.0)
+  ratingCount      Int              @default(0)
+  status           ProductStatus    @default(DRAFT)
+  // ISO 3166-1 alpha-2 country code when supplied.
+  originCountry    String?
+  originState      String?
+  originLga        String?
+  harvestDate      DateTime?
+  expiryDate       DateTime?
+  isPerishable     Boolean          @default(false)
+  isFeatured       Boolean          @default(false)
+
+  // Optional for existing listings; select a catalogue product when grouping offers.
+  catalogueProductId String?
+  catalogueProduct CatalogueProduct? @relation(fields: [catalogueProductId, subcategoryId], references: [id, subcategoryId], onDelete: Restrict)
+  subcategoryId    String
+  subcategory      Subcategory      @relation(fields: [subcategoryId], references: [id], onDelete: Restrict)
+  sellerId         String
+  seller           User             @relation("SellerProducts", fields: [sellerId], references: [id], onDelete: Restrict)
+  orderItems       OrderItem[]
+  cartItems        CartItem[]
+  media            ProductMedia[]
+  liveSessions     LiveVideoSession[]
+  conversations    Conversation[]
+
+  createdAt        DateTime         @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+
+  @@unique([sellerId, slug])
+  @@unique([sellerId, sku])
+  @@unique([id, currency])
+  @@unique([id, sellerId])
+  @@unique([id, sellerId, currency])
+  @@index([subcategoryId, status, isFeatured])
+  @@index([subcategoryId, status, averageRating])
+  @@index([catalogueProductId, subcategoryId])
+  @@index([catalogueProductId, status, grade])
+  @@index([reviewStatus, updatedAt])
+  @@index([sellerId, status])
+  @@index([originState, status])
+  @@check(expression: sql`price >= 0`, name: "product_price_nonnegative")
+  @@check(expression: sql`"minOrderQuantity" > 0`, name: "product_min_order_positive")
+  @@check(expression: sql`"stockQuantity" >= 0 AND "reservedQuantity" >= 0 AND "reservedQuantity" <= "stockQuantity"`, name: "product_stock_bounds")
+  @@check(expression: sql`"ratingCount" >= 0 AND "averageRating" >= 0 AND "averageRating" <= 5`, name: "product_rating_bounds")
+  @@check(expression: sql`"originCountry" IS NULL OR length("originCountry") = 2`, name: "product_origin_country_code_length")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "product_currency_format")
+  @@check(expression: sql`"expiryDate" IS NULL OR "harvestDate" IS NULL OR "expiryDate" >= "harvestDate"`, name: "product_expiry_after_harvest")
+}
+
+// Seller-configured estimated delivery costs by destination. feePerProductUnit
+// uses the product's AgriculturalUnit. For INCLUDED_IN_PRODUCT_PRICE the
+// product price must already include this estimated cost. destinationCode can
+// be a country code (NG) or a more specific code (NG:Kano). Rates are
+// snapshots only; checkout must confirm a current quote before payment.
+model ProductDeliveryRate {
+  id                  String             @id @onCreate(uuid())
+  productId           String
+  currency            String
+  destinationCode     String
+  chargeMode          DeliveryChargeMode
+  flatFee             Decimal(precision: 12, scale: 2) @default(0)
+  feePerProductUnit   Decimal(precision: 12, scale: 2) @default(0)
+  estimatedDaysMin    Int?
+  estimatedDaysMax    Int?
+  isActive            Boolean            @default(true)
+
+  product             Product            @relation(fields: [productId, currency], references: [id, currency], onDelete: Cascade)
+  createdAt           DateTime           @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([productId, destinationCode])
+  @@index([destinationCode, isActive])
+  @@check(expression: sql`"flatFee" >= 0 AND "feePerProductUnit" >= 0`, name: "product_delivery_rate_nonnegative")
+  @@check(expression: sql`("estimatedDaysMin" IS NULL OR "estimatedDaysMin" > 0) AND ("estimatedDaysMax" IS NULL OR "estimatedDaysMax" > 0) AND ("estimatedDaysMin" IS NULL OR "estimatedDaysMax" IS NULL OR "estimatedDaysMax" >= "estimatedDaysMin")`, name: "product_delivery_estimate_valid")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "product_delivery_currency_format")
+}
+
+// File bytes are stored in object storage; this table holds ownership and
+// processing metadata. READY product media can be served through a CDN.
+model ProductMedia {
+  id              String                @id @onCreate(uuid())
+  productId       String?
+  uploadedById    String
+  liveSessionId   String?               @unique
+  mediaType       ProductMediaType
+  status          MediaProcessingStatus @default(QUARANTINED)
+  storageProvider String
+  bucketName      String
+  objectKey       String
+  contentType     String
+  sizeBytes       BigInt
+  capturedAt      DateTime?
+  captureSource   String?
+  checksumSha256  String?
+  durationSeconds Int?
+  sortOrder       Int                   @default(0)
+
+  product         Product?              @relation(fields: [productId], references: [id], onDelete: Restrict)
+  uploadedBy      User                  @relation("ProductMediaUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  liveSession     LiveVideoSession?     @relation("LiveReplay", fields: [liveSessionId], references: [id], onDelete: Restrict)
+  createdAt       DateTime              @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@unique([storageProvider, bucketName, objectKey])
+  @@unique([productId, checksumSha256])
+  @@index([productId, status, sortOrder])
+  @@check(expression: sql`"sizeBytes" > 0 AND ("durationSeconds" IS NULL OR "durationSeconds" > 0)`, name: "product_media_size_duration_valid")
+  @@check(expression: sql`"productId" IS NOT NULL OR "liveSessionId" IS NOT NULL`, name: "product_media_has_owner")
+  @@check(expression: sql`"mediaType" = 'LIVE_REPLAY' OR "productId" IS NOT NULL`, name: "non_replay_media_has_product")
+}
+
+// The live stream itself is delivered by a video/streaming provider, not stored
+// in PostgreSQL. Never put provider stream secrets in this table.
+model LiveVideoSession {
+  id                String          @id @onCreate(uuid())
+  sellerId          String
+  productId         String?
+  provider          String
+  providerSessionId String
+  playbackId        String?
+  status            LiveVideoStatus @default(SCHEDULED)
+  scheduledAt       DateTime?
+  startedAt         DateTime?
+  endedAt           DateTime?
+
+  seller            User            @relation("SellerLiveSessions", fields: [sellerId], references: [id], onDelete: Restrict)
+  product           Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  recording         ProductMedia?   @relation("LiveReplay")
+  createdAt         DateTime        @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@unique([provider, providerSessionId])
+  @@index([sellerId, status, scheduledAt])
+  @@check(expression: sql`"endedAt" IS NULL OR "startedAt" IS NULL OR "endedAt" >= "startedAt"`, name: "live_session_times_valid")
+}
+
+model ProductReview {
+  isTest Boolean @default(true)
+  visibility String @default("PUBLISHED")
+  sellerReply String?
+  repliedAt DateTime?
+  moderationNote String?
+  updatedAt temporal.UpdatedAt
+  id          String    @id @onCreate(uuid())
+  orderItemId String    @unique
+  rating      Int
+  comment     String
+
+  // The author and product are derived from this purchased order line.
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now()) @onCreate(now())
+
+  @@check(expression: sql`rating >= 1 AND rating <= 5`, name: "product_review_rating_range")
+}
+
+model SellerReview {
+  isTest Boolean @default(true)
+  visibility String @default("PUBLISHED")
+  sellerReply String?
+  repliedAt DateTime?
+  moderationNote String?
+  updatedAt temporal.UpdatedAt
+  id            String      @id @onCreate(uuid())
+  sellerOrderId String      @unique
+  rating        Int
+  comment       String
+  // The reviewed seller and eligible buyer are derived from the seller sub-order.
+  sellerOrder   SellerOrder @relation(fields: [sellerOrderId], references: [id], onDelete: Restrict)
+  createdAt     DateTime    @default(now()) @onCreate(now())
+
+  @@check(expression: sql`rating >= 1 AND rating <= 5`, name: "seller_review_rating_range")
+}
+
+model Cart {
+  id            String      @id @onCreate(uuid())
+  // One persistent cart per signed-in user; clear/reopen it after checkout.
+  userId        String?     @unique
+  // For guest carts, generate a random secret in the app and store only its hash.
+  guestTokenHash String?    @unique
+  status        CartStatus  @default(ACTIVE)
+  expiresAt     DateTime?
+
+  user          User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items         CartItem[]
+  createdAt     DateTime    @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@check(expression: sql`("userId" IS NOT NULL) <> ("guestTokenHash" IS NOT NULL)`, name: "cart_is_user_or_guest")
+}
+
+model CartItem {
+  id        String   @id @onCreate(uuid())
+  cartId    String
+  productId String
+  quantity  Decimal(precision: 12, scale: 3)
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([cartId, productId])
+  @@index([productId])
+  @@check(expression: sql`quantity > 0`, name: "cart_item_quantity_positive")
+}
+
+// A reservation is created with a pending checkout and prevents concurrent
+// buyers from taking the same stock. Update it and Product.reservedQuantity
+// atomically; expire/release it when checkout is cancelled or times out.
+model InventoryReservation {
+  id          String                     @id @onCreate(uuid())
+  orderItemId String                     @unique
+  quantity    Decimal(precision: 12, scale: 3)
+  status      InventoryReservationStatus @default(ACTIVE)
+  expiresAt   DateTime?
+
+  orderItem   OrderItem                  @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  createdAt   DateTime                   @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([status, expiresAt])
+  @@check(expression: sql`quantity > 0`, name: "inventory_reservation_quantity_positive")
+}
+
+model CheckoutQuote {
+  deliveryPayload String?
+  id String @id @onCreate(uuid())
+  buyerId String
+  buyer User @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  payload String
+  fingerprint String
+  currency String
+  subtotal Decimal(precision: 12, scale: 2)
+  expiresAt DateTime
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([buyerId, expiresAt])
+}
+
+model Order {
+  paymentEnvironment String @default("UNCONFIGURED")
+  paymentAttempts OrderPaymentAttempt[]
+  notifications Notification[]
+  paymentStatus CheckoutPaymentStatus @default(UNPAID)
+  checkoutFingerprint String?
+  checkoutQuoteId String? @unique
+  reservationExpiresAt DateTime?
+  cancellationReason String?
+  id                  String               @id @onCreate(uuid())
+  idempotencyKey      String               @unique
+  status              OrderStatus          @default(PENDING)
+  currency            String
+  subtotal            Decimal(precision: 12, scale: 2)
+  shippingTotal       Decimal(precision: 12, scale: 2) @default(0)
+  taxTotal            Decimal(precision: 12, scale: 2) @default(0)
+  discountTotal       Decimal(precision: 12, scale: 2) @default(0)
+  total               Decimal(precision: 12, scale: 2)
+
+  buyerId             String
+  buyer               User                 @relation("BuyerOrders", fields: [buyerId], references: [id], onDelete: Restrict)
+
+  // Immutable checkout snapshot; postal code is optional for regions without one.
+  shippingName        String
+  shippingPhone       String
+  shippingAddress1    String
+  shippingAddress2    String?
+  shippingLandmark    String?
+  shippingCity        String
+  shippingRegion      String?
+  shippingPostalCode  String?
+  shippingCountry     String
+  shippingLatitude    Decimal(precision: 9, scale: 6)?
+  shippingLongitude   Decimal(precision: 9, scale: 6)?
+
+  sellerOrders        SellerOrder[]
+  ledgerTransactions  LedgerTransaction[] @relation("OrderLedgerTransactions")
+  createdAt           DateTime             @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([buyerId, createdAt])
+  @@index([status, createdAt])
+  @@check(expression: sql`subtotal >= 0 AND "shippingTotal" >= 0 AND "taxTotal" >= 0 AND "discountTotal" >= 0 AND total >= 0 AND total = subtotal + "shippingTotal" + "taxTotal" - "discountTotal"`, name: "order_amounts_valid")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "order_currency_format")
+  @@check(expression: sql`("shippingLatitude" IS NULL AND "shippingLongitude" IS NULL) OR ("shippingLatitude" BETWEEN -90 AND 90 AND "shippingLongitude" BETWEEN -180 AND 180)`, name: "order_shipping_coordinates_valid")
+  @@unique([id, currency])
+}
+
+// A sub-order tracks fulfillment independently for each seller in a shared order.
+model SellerOrder {
+  receivedAt DateTime?
+  deliverySnapshot String?
+  sellerNameSnapshot String?
+  trackingReference String?
+  fulfilmentNote String?
+  id          String            @id @onCreate(uuid())
+  orderId     String
+  sellerId    String
+  status      SellerOrderStatus @default(PENDING)
+  currency    String
+  subtotal    Decimal(precision: 14, scale: 2)
+  shippingAmount Decimal(precision: 14, scale: 2) @default(0)
+  taxAmount      Decimal(precision: 14, scale: 2) @default(0)
+  discountAmount Decimal(precision: 14, scale: 2) @default(0)
+  total       Decimal(precision: 14, scale: 2)
+  order       Order             @relation(fields: [orderId, currency], references: [id, currency], onDelete: Restrict)
+  seller      User              @relation("SellerOrders", fields: [sellerId], references: [id], onDelete: Restrict)
+  items       OrderItem[]      @relation("OrderItemsToSellerOrder")
+  escrow      Escrow?
+  review      SellerReview?
+  disputes    Dispute[]
+  deliveryPlan DeliveryPlan?
+  deliveryQuotes DeliveryQuote[]
+  logisticsFeeSettlements LogisticsFeeSettlement[]
+  conversations Conversation[]
+  ledgerTransactions LedgerTransaction[]
+  createdAt   DateTime          @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([orderId, sellerId])
+  @@unique([id, sellerId])
+  @@unique([id, currency])
+  @@unique([id, sellerId, currency])
+  @@index([sellerId, status, createdAt])
+  @@check(expression: sql`subtotal >= 0 AND "shippingAmount" >= 0 AND "taxAmount" >= 0 AND "discountAmount" >= 0 AND total >= 0 AND total = subtotal + "shippingAmount" + "taxAmount" - "discountAmount"`, name: "seller_order_totals_valid")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "seller_order_currency_format")
+}
+
+// A logistics company is an ordinary user account with this additional
+// provider profile; accounts can still buy or sell as well.
+model LogisticsProvider {
+  dashboardEnabled Boolean @default(false)
+  approvedScope LogisticsScope?
+  description String?
+  contactName String?
+  contactPhone String?
+  contactEmail String?
+  country String?
+  region String?
+  city String?
+  address String?
+  reviewNote String?
+  applications LogisticsApplication[]
+  id                 String             @id @onCreate(uuid())
+  userId             String             @unique
+  displayName        String
+  verificationStatus VerificationStatus @default(PENDING)
+  ratingAvg          Float              @default(0.0)
+  ratingCount        Int                @default(0)
+  isActive           Boolean            @default(false)
+
+  user               User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  serviceAreas       LogisticsServiceArea[]
+  quotes             DeliveryQuote[]
+  deliveryPlans      DeliveryPlan[]
+  reviews            LogisticsReview[]
+  feeSettlements     LogisticsFeeSettlement[]
+  createdAt          DateTime           @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  @@check(expression: sql`"ratingCount" >= 0 AND "ratingAvg" >= 0 AND "ratingAvg" <= 5`, name: "logistics_provider_rating_valid")
+  @@unique([id, userId])
+}
+
+model LogisticsApplication {
+  id String @id @onCreate(uuid())
+  providerId String
+  provider LogisticsProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  state SellerVerificationState @default(DRAFT)
+  requestType String
+  requestedScope LogisticsScope
+  activeKey String? @unique
+  details String
+  areas String
+  evidence String @default("{}")
+  consentVersion String?
+  submittedAt DateTime?
+  reviewedById String?
+  reviewedAt DateTime?
+  reviewNote String?
+  retentionExpiresAt DateTime
+  purgedAt DateTime?
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([providerId, createdAt])
+  @@index([state, submittedAt])
+}
+
+model LogisticsServiceArea {
+  originCountry String?
+  originRegion String?
+  originCity String?
+  country String?
+  region String?
+  city String?
+  currency String?
+  fee Decimal(precision: 12, scale: 2)?
+  id                 String            @id @onCreate(uuid())
+  providerId         String
+  destinationCode   String
+  isActive           Boolean           @default(true)
+  estimatedDaysMin   Int?
+  estimatedDaysMax   Int?
+
+  provider           LogisticsProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  createdAt          DateTime          @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  @@unique([providerId, destinationCode])
+  @@index([destinationCode, isActive])
+  @@index([country, currency, isActive])
+  @@check(expression: sql`("estimatedDaysMin" IS NULL OR "estimatedDaysMin" > 0) AND ("estimatedDaysMax" IS NULL OR "estimatedDaysMax" > 0) AND ("estimatedDaysMin" IS NULL OR "estimatedDaysMax" IS NULL OR "estimatedDaysMax" >= "estimatedDaysMin")`, name: "logistics_service_estimate_valid")
+}
+
+// Store comparable delivery offers per seller sub-order. Recheck the quote's
+// expiry and availability at checkout before confirming it.
+model DeliveryQuote {
+  id                    String              @id @onCreate(uuid())
+  sellerOrderId         String
+  currency              String
+  method                DeliveryMethod
+  chargeMode            DeliveryChargeMode
+  logisticsProviderId   String?
+  providerNameSnapshot  String?
+  serviceNameSnapshot   String?
+  externalCarrierName   String?
+  quotedAmount          Decimal(precision: 14, scale: 2)
+  checkoutAmount        Decimal(precision: 14, scale: 2) @default(0)
+  providerCreditAmount  Decimal(precision: 14, scale: 2) @default(0)
+  estimatedPickupAt     DateTime?
+  estimatedDeliveryAt   DateTime?
+  validUntil            DateTime?
+  status                DeliveryQuoteStatus @default(AVAILABLE)
+
+  sellerOrder           SellerOrder         @relation(fields: [sellerOrderId, currency], references: [id, currency], onDelete: Restrict)
+  logisticsProvider     LogisticsProvider?  @relation(fields: [logisticsProviderId], references: [id], onDelete: Restrict)
+  selectedByPlan        DeliveryPlan?       @relation("SelectedDeliveryQuote")
+  createdAt             DateTime            @default(now()) @onCreate(now())
+
+  @@unique([id, sellerOrderId, currency])
+  @@index([sellerOrderId, status, quotedAmount])
+  @@index([logisticsProviderId, status])
+  @@check(expression: sql`"quotedAmount" >= 0 AND "checkoutAmount" >= 0 AND "providerCreditAmount" >= 0 AND "checkoutAmount" <= "quotedAmount"`, name: "delivery_quote_amounts_valid")
+  @@check(expression: sql`("chargeMode" = 'PAID_ON_PLATFORM' AND "checkoutAmount" = "quotedAmount") OR ("chargeMode" <> 'PAID_ON_PLATFORM' AND "checkoutAmount" = 0)`, name: "delivery_quote_collection_matches_mode")
+  @@check(expression: sql`("logisticsProviderId" IS NULL AND "providerCreditAmount" = 0) OR ("logisticsProviderId" IS NOT NULL AND "providerCreditAmount" = "quotedAmount")`, name: "delivery_quote_provider_credit_matches_quote")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "delivery_quote_currency_format")
+  @@check(expression: sql`(method IN ('PLATFORM_LOGISTICS', 'BUYER_SELECTED_LOGISTICS') AND "logisticsProviderId" IS NOT NULL) OR (method IN ('SELLER_ARRANGED', 'SELLER_DELIVERY'))`, name: "delivery_quote_provider_matches_method")
+}
+
+// One chosen delivery arrangement per seller sub-order. An external carrier
+// name may be recorded without making that carrier a website user.
+enum DeliveryBookingStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  COLLECTED
+  IN_TRANSIT
+  DELIVERED
+  ISSUE
+  CANCELLED
+}
+
+model DeliveryPlan {
+  bookingStatus DeliveryBookingStatus @default(REQUESTED)
+  routeSnapshot String @default("{}")
+  bookingHistory String @default("[]")
+  bookingNote String?
+  id                        String              @id @onCreate(uuid())
+  sellerOrderId             String              @unique
+  currency                  String
+  selectedQuoteId           String?             @unique
+  method                    DeliveryMethod
+  chargeMode                DeliveryChargeMode
+  logisticsProviderId       String?
+  providerNameSnapshot      String?
+  serviceNameSnapshot       String?
+  externalCarrierName       String?
+  quotedAmount              Decimal(precision: 14, scale: 2) @default(0)
+  checkoutAmount            Decimal(precision: 14, scale: 2) @default(0)
+  providerCreditAmount      Decimal(precision: 14, scale: 2) @default(0)
+  estimatedPickupAt         DateTime?
+  estimatedDeliveryAt       DateTime?
+  sellerArrangementNotes    String?
+  selectedAt                DateTime            @default(now()) @onCreate(now())
+
+  sellerOrder               SellerOrder         @relation(fields: [sellerOrderId, currency], references: [id, currency], onDelete: Restrict)
+  // App logic must ensure the selected quote belongs to this seller order.
+  selectedQuote             DeliveryQuote?      @relation("SelectedDeliveryQuote", fields: [selectedQuoteId], references: [id], onDelete: Restrict)
+  logisticsProvider         LogisticsProvider?  @relation(fields: [logisticsProviderId], references: [id], onDelete: Restrict)
+  shipments                 Shipment[]
+  logisticsFeeSettlement   LogisticsFeeSettlement?
+  createdAt                 DateTime             @default(now()) @onCreate(now())
+  updatedAt                 temporal.UpdatedAt
+
+  @@unique([sellerOrderId, currency])
+  @@unique([id, sellerOrderId])
+  @@unique([id, sellerOrderId, currency])
+  @@unique([id, currency])
+  @@index([logisticsProviderId, selectedAt])
+  @@check(expression: sql`"quotedAmount" >= 0 AND "checkoutAmount" >= 0 AND "providerCreditAmount" >= 0 AND "checkoutAmount" <= "quotedAmount"`, name: "delivery_plan_amounts_valid")
+  @@check(expression: sql`("chargeMode" = 'PAID_ON_PLATFORM' AND "checkoutAmount" = "quotedAmount") OR ("chargeMode" <> 'PAID_ON_PLATFORM' AND "checkoutAmount" = 0)`, name: "delivery_plan_collection_matches_mode")
+  @@check(expression: sql`("logisticsProviderId" IS NULL AND "providerCreditAmount" = 0) OR ("logisticsProviderId" IS NOT NULL AND "providerCreditAmount" = "quotedAmount")`, name: "delivery_plan_provider_credit_matches_quote")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "delivery_plan_currency_format")
+  @@check(expression: sql`(method IN ('PLATFORM_LOGISTICS', 'BUYER_SELECTED_LOGISTICS') AND "logisticsProviderId" IS NOT NULL) OR (method IN ('SELLER_ARRANGED', 'SELLER_DELIVERY'))`, name: "delivery_plan_provider_matches_method")
+}
+
+model Shipment {
+  id                    String         @id @onCreate(uuid())
+  deliveryPlanId        String
+  sellerOrderId         String
+  currency              String
+  status                ShipmentStatus @default(PREPARING)
+  trackingNumber        String?
+  carrierNameSnapshot   String?
+  pickedUpAt            DateTime?
+  deliveredAt           DateTime?
+  // Store only a hash of the one-time delivery confirmation code.
+  deliveryCodeHash      String?
+  deliveryCodeExpiresAt DateTime?
+  deliveryCodeVerifiedAt DateTime?
+  proofObjectKey        String?
+  packages              ShipmentPackage[]
+  events                ShipmentEvent[]
+
+  deliveryPlan          DeliveryPlan   @relation(fields: [deliveryPlanId, sellerOrderId, currency], references: [id, sellerOrderId, currency], onDelete: Restrict)
+  review                LogisticsReview?
+  createdAt             DateTime       @default(now()) @onCreate(now())
+  updatedAt             temporal.UpdatedAt
+
+  @@unique([id, sellerOrderId])
+  @@unique([id, sellerOrderId, currency])
+  @@unique([id, currency])
+  @@index([sellerOrderId, status])
+  @@index([trackingNumber])
+  @@check(expression: sql`(status <> 'DELIVERED' OR "deliveredAt" IS NOT NULL) AND ("deliveryCodeVerifiedAt" IS NULL OR "deliveredAt" IS NOT NULL)`, name: "shipment_delivery_confirmation_valid")
+}
+
+model ShipmentPackage {
+  id              String                @id @onCreate(uuid())
+  shipmentId      String
+  sellerOrderId   String
+  packageNumber   Int
+  weightKg        Decimal(precision: 10, scale: 3)?
+  lengthCm        Decimal(precision: 10, scale: 2)?
+  widthCm         Decimal(precision: 10, scale: 2)?
+  heightCm        Decimal(precision: 10, scale: 2)?
+  isPerishable    Boolean               @default(false)
+  handlingNotes   String?
+  items           ShipmentPackageItem[]
+
+  shipment        Shipment              @relation(fields: [shipmentId, sellerOrderId], references: [id, sellerOrderId], onDelete: Restrict)
+  createdAt       DateTime              @default(now()) @onCreate(now())
+
+  @@unique([shipmentId, packageNumber])
+  @@unique([id, sellerOrderId])
+  @@check(expression: sql`"packageNumber" > 0 AND ("weightKg" IS NULL OR "weightKg" > 0) AND ("lengthCm" IS NULL OR "lengthCm" > 0) AND ("widthCm" IS NULL OR "widthCm" > 0) AND ("heightCm" IS NULL OR "heightCm" > 0)`, name: "shipment_package_dimensions_valid")
+}
+
+model ShipmentPackageItem {
+  id            String      @id @onCreate(uuid())
+  packageId     String
+  sellerOrderId String
+  orderItemId   String
+  quantity      Decimal(precision: 12, scale: 3)
+
+  package       ShipmentPackage @relation(fields: [packageId, sellerOrderId], references: [id, sellerOrderId], onDelete: Restrict)
+  orderItem     OrderItem       @relation(fields: [orderItemId, sellerOrderId], references: [id, sellerOrderId], onDelete: Restrict)
+  createdAt     DateTime        @default(now()) @onCreate(now())
+
+  @@unique([packageId, orderItemId])
+  @@check(expression: sql`quantity > 0`, name: "shipment_package_item_quantity_positive")
+}
+
+model ShipmentEvent {
+  id                 String           @id @onCreate(uuid())
+  shipmentId         String
+  eventType          ShipmentEventType
+  description        String?
+  locationLabel      String?
+  source             String?
+  occurredAt         DateTime         @default(now()) @onCreate(now())
+  recordedById       String?
+
+  shipment           Shipment         @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  recordedBy         User?            @relation("ShipmentEventActor", fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt          DateTime         @default(now()) @onCreate(now())
+
+  @@index([shipmentId, occurredAt])
+}
+
+// When an order is successfully funded with PAID_ON_PLATFORM delivery, credit
+// the selected provider's normal spendable wallet immediately. Seller goods
+// proceeds remain in Escrow. Reverse this credit through a separate balanced
+// ledger transaction if a refundable delivery fee must be returned.
+model LogisticsFeeSettlement {
+  id                   String             @id @onCreate(uuid())
+  deliveryPlanId       String             @unique
+  sellerOrderId        String
+  providerId           String
+  providerUserId       String
+  walletId             String
+  amount               Decimal(precision: 14, scale: 2)
+  currency             String
+  status               LogisticsFeeStatus @default(PENDING)
+  creditTransactionId  String?            @unique
+  creditCurrency       String?
+  reversalTransactionId String?           @unique
+  reversalCurrency     String?
+  creditedAt           DateTime?
+  reversedAt           DateTime?
+  reversalReason       String?
+
+  deliveryPlan         DeliveryPlan       @relation(fields: [deliveryPlanId], references: [id], onDelete: Restrict)
+  sellerOrder          SellerOrder        @relation(fields: [sellerOrderId, currency], references: [id, currency], onDelete: Restrict)
+  provider             LogisticsProvider  @relation(fields: [providerId, providerUserId], references: [id, userId], onDelete: Restrict)
+  providerWallet       Wallet             @relation(fields: [walletId, providerUserId, currency], references: [id, userId, currency], onDelete: Restrict)
+  creditTransaction    LedgerTransaction? @relation("LogisticsFeeCredit", fields: [creditTransactionId, creditCurrency], references: [id, currency], onDelete: Restrict)
+  reversalTransaction  LedgerTransaction? @relation("LogisticsFeeReversal", fields: [reversalTransactionId, reversalCurrency], references: [id, currency], onDelete: Restrict)
+  createdAt            DateTime           @default(now()) @onCreate(now())
+  updatedAt            temporal.UpdatedAt
+
+  @@unique([creditTransactionId, creditCurrency])
+  @@unique([reversalTransactionId, reversalCurrency])
+  @@index([providerId, status, createdAt])
+  @@index([walletId, createdAt])
+  @@check(expression: sql`amount > 0 AND currency ~ '^[A-Z]{3}$'`, name: "logistics_fee_amount_currency_valid")
+  @@check(expression: sql`("creditTransactionId" IS NULL AND "creditCurrency" IS NULL) OR ("creditTransactionId" IS NOT NULL AND "creditCurrency" = currency)`, name: "logistics_fee_credit_currency_match")
+  @@check(expression: sql`("reversalTransactionId" IS NULL AND "reversalCurrency" IS NULL) OR ("reversalTransactionId" IS NOT NULL AND "reversalCurrency" = currency)`, name: "logistics_fee_reversal_currency_match")
+  @@check(expression: sql`(status = 'PENDING' AND "creditTransactionId" IS NULL) OR (status = 'CREDITED' AND "creditTransactionId" IS NOT NULL AND "creditedAt" IS NOT NULL) OR (status = 'REVERSED' AND "creditTransactionId" IS NOT NULL AND "reversalTransactionId" IS NOT NULL AND "reversedAt" IS NOT NULL)`, name: "logistics_fee_status_consistent")
+}
+
+model LogisticsReview {
+  id         String            @id @onCreate(uuid())
+  shipmentId String            @unique
+  providerId String
+  reviewerId String
+  rating     Int
+  comment    String
+
+  shipment   Shipment          @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  provider   LogisticsProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  reviewer   User              @relation("LogisticsReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  createdAt  DateTime          @default(now()) @onCreate(now())
+
+  @@index([providerId, createdAt])
+  @@check(expression: sql`rating >= 1 AND rating <= 5`, name: "logistics_review_rating_range")
+}
+
+model Conversation {
+  orderKey String? @unique
+  id            String      @id @onCreate(uuid())
+  buyerId       String
+  sellerId      String
+  productId     String?
+  sellerOrderId String?
+  messages      Message[]
+
+  buyer         User        @relation("ConversationBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller        User        @relation("ConversationSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  product       Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sellerOrder   SellerOrder? @relation(fields: [sellerOrderId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@unique([buyerId, sellerId, productId])
+  @@index([buyerId, createdAt])
+  @@index([sellerId, createdAt])
+  @@index([buyerId, updatedAt])
+  @@index([sellerId, updatedAt])
+  @@index([sellerOrderId])
+  @@check(expression: sql`"buyerId" <> "sellerId"`, name: "conversation_participants_differ")
+}
+
+model Message {
+  clientId String?
+  id             String       @id @onCreate(uuid())
+  conversationId String
+  senderId       String
+  body           String
+  readAt         DateTime?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+  createdAt      DateTime     @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@unique([conversationId, clientId])
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
+  @@check(expression: sql`length(trim(body)) > 0`, name: "message_body_not_empty")
+}
+
+model OrderItem {
+  gradeSnapshot String?
+  unitLabel String?
+  id             String    @id @onCreate(uuid())
+  sellerOrderId  String
+  sellerOrderCurrency String
+  productId      String
+  productSellerId String
+  productCurrency String
+  sellerId       String
+  quantity       Decimal(precision: 12, scale: 3)
+  unit           AgriculturalUnit
+  unitPrice      Decimal(precision: 12, scale: 2)
+  lineTotal      Decimal(precision: 14, scale: 2)
+  currency       String
+  productTitle   String
+  productSku     String?
+
+  sellerOrder    SellerOrder @relation("OrderItemsToSellerOrder", fields: [sellerOrderId, sellerId, sellerOrderCurrency], references: [id, sellerId, currency], onDelete: Restrict)
+  product        Product     @relation(fields: [productId, productSellerId, productCurrency], references: [id, sellerId, currency], onDelete: Restrict)
+  review         ProductReview?
+  reservation    InventoryReservation?
+  packageItems   ShipmentPackageItem[]
+  createdAt      DateTime    @default(now()) @onCreate(now())
+
+  @@index([sellerOrderId])
+  @@unique([id, sellerOrderId])
+  @@index([productId])
+  @@check(expression: sql`quantity > 0 AND "unitPrice" >= 0 AND "lineTotal" >= 0`, name: "order_item_amounts_valid")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "order_item_currency_format")
+  @@check(expression: sql`"productSellerId" = "sellerId" AND "productCurrency" = currency AND "sellerOrderCurrency" = currency`, name: "order_item_product_seller_currency_match")
+}
+
+model Escrow {
+  id               String       @id @onCreate(uuid())
+  sellerOrderId    String       @unique
+  currency         String
+  // Held seller-order amount after subtracting providerCreditAmount. The
+  // provider fee may be an extra checkout charge or already included in items.
+  grossAmount      Decimal(precision: 12, scale: 2)
+  platformFee      Decimal(precision: 12, scale: 2) @default(0)
+  sellerNetAmount  Decimal(precision: 12, scale: 2)
+  status           EscrowStatus @default(HELD)
+  buyerConfirmedAt DateTime?
+  releasedAt       DateTime?
+
+  sellerOrder      SellerOrder  @relation(fields: [sellerOrderId, currency], references: [id, currency], onDelete: Restrict)
+  ledgerTransactions LedgerTransaction[] @relation("EscrowLedgerTransactions")
+  refunds          Refund[]
+  createdAt        DateTime     @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+
+  @@unique([sellerOrderId, currency])
+  @@index([status, createdAt])
+  @@unique([id, currency])
+  @@check(expression: sql`"grossAmount" > 0 AND "platformFee" >= 0 AND "sellerNetAmount" >= 0 AND "grossAmount" = "platformFee" + "sellerNetAmount"`, name: "escrow_amounts_balanced")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "escrow_currency_format")
+}
+
+model Wallet {
+  id              String        @id @onCreate(uuid())
+  userId          String
+  currency        String
+  accountId       String        @unique
+  accountCurrency String
+  // Cached spendable balance; update atomically with journal postings.
+  cachedBalance   Decimal(precision: 14, scale: 2) @default(0)
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  account         LedgerAccount @relation(fields: [accountId, accountCurrency], references: [id, currency], onDelete: Restrict)
+  fundings        WalletFunding[]
+  withdrawals     WalletWithdrawal[]
+  transfersSent   WalletTransfer[] @relation("WalletTransfersSent")
+  transfersReceived WalletTransfer[] @relation("WalletTransfersReceived")
+  logisticsFeeSettlements LogisticsFeeSettlement[]
+  createdAt       DateTime      @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@unique([accountId, accountCurrency])
+  @@unique([userId, currency])
+  @@unique([id, currency])
+  @@unique([id, userId, currency])
+  @@index([currency])
+  @@check(expression: sql`"cachedBalance" >= 0`, name: "wallet_cached_balance_nonnegative")
+  @@check(expression: sql`"accountCurrency" = currency`, name: "wallet_account_currency_match")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "wallet_currency_format")
+}
+
+// Ledger accounts include user wallets and system accounts (escrow, platform
+// fees, payment clearing and payout clearing). Create system accounts per currency.
+model LedgerAccount {
+  id          String            @id @onCreate(uuid())
+  kind        LedgerAccountKind
+  currency    String
+  systemKey   String?           @unique
+  wallet      Wallet?
+  postings    LedgerPosting[]
+  createdAt   DateTime          @default(now()) @onCreate(now())
+
+  @@index([kind, currency])
+  @@unique([id, currency])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "ledger_account_currency_format")
+}
+
+model LedgerTransaction {
+  id             String               @id @onCreate(uuid())
+  type           LedgerTransactionType
+  currency       String
+  idempotencyKey String               @unique
+  orderId        String?
+  orderCurrency  String?
+  sellerOrderId  String?
+  sellerOrderCurrency String?
+  escrowId       String?
+  escrowCurrency String?
+  refundId       String?
+  refundCurrency String?
+  withdrawalId   String?
+  withdrawalCurrency String?
+  description    String?
+  postings       LedgerPosting[]
+  walletTransfer WalletTransfer?
+  walletFunding  WalletFunding?
+  logisticsFeeCredit   LogisticsFeeSettlement? @relation("LogisticsFeeCredit")
+  logisticsFeeReversal LogisticsFeeSettlement? @relation("LogisticsFeeReversal")
+  order          Order?               @relation("OrderLedgerTransactions", fields: [orderId, orderCurrency], references: [id, currency], onDelete: Restrict)
+  sellerOrder    SellerOrder?         @relation(fields: [sellerOrderId, sellerOrderCurrency], references: [id, currency], onDelete: Restrict)
+  escrow         Escrow?              @relation("EscrowLedgerTransactions", fields: [escrowId, escrowCurrency], references: [id, currency], onDelete: Restrict)
+  refund         Refund?              @relation(fields: [refundId, refundCurrency], references: [id, currency], onDelete: Restrict)
+  withdrawal     WalletWithdrawal?    @relation(fields: [withdrawalId, withdrawalCurrency], references: [id, currency], onDelete: Restrict)
+  createdAt      DateTime             @default(now()) @onCreate(now())
+
+  @@index([orderId])
+  @@index([sellerOrderId])
+  @@index([escrowId])
+  @@index([refundId])
+  @@index([withdrawalId])
+  @@index([type, createdAt])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "ledger_transaction_currency_format")
+  @@check(expression: sql`("orderId" IS NULL AND "orderCurrency" IS NULL) OR ("orderId" IS NOT NULL AND "orderCurrency" = currency)`, name: "ledger_order_currency_match")
+  @@check(expression: sql`("sellerOrderId" IS NULL AND "sellerOrderCurrency" IS NULL) OR ("sellerOrderId" IS NOT NULL AND "sellerOrderCurrency" = currency)`, name: "ledger_seller_order_currency_match")
+  @@check(expression: sql`("escrowId" IS NULL AND "escrowCurrency" IS NULL) OR ("escrowId" IS NOT NULL AND "escrowCurrency" = currency)`, name: "ledger_escrow_currency_match")
+  @@check(expression: sql`("refundId" IS NULL AND "refundCurrency" IS NULL) OR ("refundId" IS NOT NULL AND "refundCurrency" = currency)`, name: "ledger_refund_currency_match")
+  @@check(expression: sql`("withdrawalId" IS NULL AND "withdrawalCurrency" IS NULL) OR ("withdrawalId" IS NOT NULL AND "withdrawalCurrency" = currency)`, name: "ledger_withdrawal_currency_match")
+  @@unique([id, currency])
+}
+
+model LedgerPosting {
+  id                  String          @id @onCreate(uuid())
+  transactionId       String
+  accountId           String
+  accountCurrency     String
+  side                LedgerSide
+  amount              Decimal(precision: 14, scale: 2)
+  currency            String
+
+  transaction         LedgerTransaction @relation(fields: [transactionId, currency], references: [id, currency], onDelete: Restrict)
+  account             LedgerAccount     @relation(fields: [accountId, accountCurrency], references: [id, currency], onDelete: Restrict)
+  createdAt           DateTime          @default(now()) @onCreate(now())
+
+  @@index([transactionId])
+  @@index([accountId, createdAt])
+  @@check(expression: sql`amount > 0`, name: "ledger_posting_amount_positive")
+  @@check(expression: sql`currency = "accountCurrency"`, name: "ledger_posting_account_currency_match")
+}
+
+model WalletFunding {
+  id                String              @id @onCreate(uuid())
+  walletId          String
+  amount            Decimal(precision: 14, scale: 2)
+  currency          String
+  status            WalletFundingStatus @default(PENDING)
+  provider          String
+  providerReference String?
+  ledgerTransactionId String?            @unique
+  ledgerCurrency    String?
+
+  wallet            Wallet              @relation(fields: [walletId, currency], references: [id, currency], onDelete: Restrict)
+  ledgerTransaction LedgerTransaction?  @relation(fields: [ledgerTransactionId, ledgerCurrency], references: [id, currency], onDelete: Restrict)
+  createdAt         DateTime            @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@unique([ledgerTransactionId, ledgerCurrency])
+  @@unique([provider, providerReference])
+  @@index([walletId, status, createdAt])
+  @@check(expression: sql`amount > 0`, name: "wallet_funding_amount_positive")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "wallet_funding_currency_format")
+  @@check(expression: sql`("ledgerTransactionId" IS NULL AND "ledgerCurrency" IS NULL) OR ("ledgerTransactionId" IS NOT NULL AND "ledgerCurrency" = currency)`, name: "wallet_funding_ledger_currency_match")
+  @@check(expression: sql`status <> 'SUCCEEDED' OR "ledgerTransactionId" IS NOT NULL`, name: "successful_funding_has_ledger")
+}
+
+model WalletTransfer {
+  id                  String               @id @onCreate(uuid())
+  reference           String               @unique @onCreate(nanoid(21))
+  idempotencyKey      String               @unique
+  senderWalletId      String
+  senderCurrency      String
+  recipientWalletId   String
+  recipientCurrency   String
+  amount              Decimal(precision: 14, scale: 2)
+  currency            String
+  status              WalletTransferStatus @default(PENDING)
+  ledgerTransactionId String?              @unique
+  ledgerCurrency      String?
+  completedAt         DateTime?
+
+  senderWallet        Wallet               @relation("WalletTransfersSent", fields: [senderWalletId, senderCurrency], references: [id, currency], onDelete: Restrict)
+  recipientWallet     Wallet               @relation("WalletTransfersReceived", fields: [recipientWalletId, recipientCurrency], references: [id, currency], onDelete: Restrict)
+  ledgerTransaction   LedgerTransaction?   @relation(fields: [ledgerTransactionId, ledgerCurrency], references: [id, currency], onDelete: Restrict)
+  createdAt           DateTime             @default(now()) @onCreate(now())
+
+  @@unique([ledgerTransactionId, ledgerCurrency])
+  @@index([senderWalletId, createdAt])
+  @@index([recipientWalletId, createdAt])
+  @@check(expression: sql`amount > 0 AND "senderWalletId" <> "recipientWalletId"`, name: "wallet_transfer_valid")
+  @@check(expression: sql`currency = "senderCurrency" AND currency = "recipientCurrency"`, name: "wallet_transfer_currency_match")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "wallet_transfer_currency_format")
+  @@check(expression: sql`("ledgerTransactionId" IS NULL AND "ledgerCurrency" IS NULL) OR ("ledgerTransactionId" IS NOT NULL AND "ledgerCurrency" = currency)`, name: "wallet_transfer_ledger_currency_match")
+  @@check(expression: sql`status <> 'COMPLETED' OR "ledgerTransactionId" IS NOT NULL`, name: "completed_transfer_has_ledger")
+}
+
+model WalletWithdrawal {
+  id                String                  @id @onCreate(uuid())
+  idempotencyKey    String                  @unique
+  walletId          String
+  amount            Decimal(precision: 14, scale: 2)
+  currency          String
+  status            WalletWithdrawalStatus  @default(PENDING)
+  provider          String?
+  providerReference String?
+  // Provider-issued token/reference only; never store raw bank/card credentials here.
+  destinationToken  String?
+
+  wallet            Wallet                  @relation(fields: [walletId, currency], references: [id, currency], onDelete: Restrict)
+  ledgerTransactions LedgerTransaction[]
+  createdAt         DateTime                @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@unique([provider, providerReference])
+  @@unique([id, currency])
+  @@index([walletId, status, createdAt])
+  @@check(expression: sql`amount > 0`, name: "wallet_withdrawal_amount_positive")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "wallet_withdrawal_currency_format")
+}
+
+model Refund {
+  id             String       @id @onCreate(uuid())
+  idempotencyKey String       @unique
+  escrowId       String
+  amount         Decimal(precision: 14, scale: 2)
+  currency       String
+  status         RefundStatus @default(PENDING)
+  reason         String?
+  escrow         Escrow       @relation(fields: [escrowId, currency], references: [id, currency], onDelete: Restrict)
+  ledgerTransactions LedgerTransaction[]
+  createdAt      DateTime     @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@index([escrowId, status])
+  @@unique([id, currency])
+  @@check(expression: sql`amount > 0`, name: "refund_amount_positive")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "refund_currency_format")
+}
+
+model Report {
+  id             String       @id @onCreate(uuid())
+  reporterId     String
+  targetSellerId String
+  reason         ReportReason
+  comment        String
+  status         ReportStatus @default(OPEN)
+  resolvedById   String?
+  resolvedAt     DateTime?
+  resolutionNote String?
+
+  reporter       User         @relation("BuyerReports", fields: [reporterId], references: [id], onDelete: Restrict)
+  targetSeller   User         @relation("SellerReports", fields: [targetSellerId], references: [id], onDelete: Restrict)
+  resolvedBy     User?        @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  // Policy: at most one report per reporter/seller pair. Remove if repeat reports are allowed.
+  @@unique([reporterId, targetSellerId])
+  @@index([status, createdAt])
+  @@check(expression: sql`"reporterId" <> "targetSellerId"`, name: "reporter_cannot_report_self")
+}
+
+model Dispute {
+  clientReference String? @unique
+  activeKey String? @unique
+  problemType String?
+  finding String?
+  financialActionRequired Boolean @default(false)
+  replies DisputeReply[]
+  privateEvidence DisputeEvidence[]
+  id             String        @id @onCreate(uuid())
+  sellerOrderId  String
+  openedById     String
+  status         DisputeStatus @default(OPEN)
+  reason         String
+  evidenceUrls   String[]
+  resolutionNote String?
+  resolvedAt     DateTime?
+  resolvedById   String?
+
+  sellerOrder    SellerOrder   @relation(fields: [sellerOrderId], references: [id], onDelete: Restrict)
+  openedBy       User          @relation("DisputeOpener", fields: [openedById], references: [id], onDelete: Restrict)
+  resolvedBy     User?         @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@index([status, createdAt])
+  @@index([sellerOrderId])
+}
+
+// Security/access history. Keep only approximate IP-derived location and set a
+// deletion deadline; do not store precise GPS coordinates or raw IP by default.
+model UserAccessEvent {
+  id                 String               @id @onCreate(uuid())
+  userId             String?
+  eventType          UserAccessEventType
+  occurredAt         DateTime             @default(now()) @onCreate(now())
+  countryCode        String?
+  region             String?
+  city               String?
+  ipAddressHash      String?
+  deviceHash         String?
+  deviceSummary      String?
+  retentionExpiresAt DateTime
+
+  user               User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([retentionExpiresAt])
+  @@check(expression: sql`"countryCode" IS NULL OR length("countryCode") = 2`, name: "access_event_country_code_length")
+}
+
+model AuditLog {
+  id         String   @id @onCreate(uuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  details    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now()) @onCreate(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+
+enum ShopChangeType {
+  EDIT
+  DELETE
+}
+
+enum ShopChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model ShopChangeRequest {
+  id               String           @id @onCreate(uuid())
+  profileId        String
+  requestedById    String
+  type             ShopChangeType
+  status           ShopChangeStatus @default(PENDING)
+  reason           String
+  proposedDetails  String?
+  currentDetails   String
+  // One open request per shop; cleared when a request is resolved or cancelled.
+  activeRequestKey String?          @unique
+  reviewedById     String?
+  reviewNote       String?
+  reviewedAt       DateTime?
+  profile          SellerProfile    @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  requestedBy      User             @relation("ShopChangeRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  reviewedBy       User?            @relation("ShopChangeReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  createdAt        DateTime         @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+
+  @@index([requestedById, createdAt])
+  @@index([status, createdAt])
+}
+
+// In-app alerts; participant/order authorisation is rechecked at destination.
+model Notification {
+ id String @id @onCreate(uuid())
+ userId String
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ orderId String?
+ order Order? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+ requiresPayment Boolean @default(false)
+ type String
+ title String
+ body String
+ href String
+ entityId String
+ eventKey String @unique
+ readAt DateTime?
+ createdAt DateTime @default(now()) @onCreate(now())
+ @@index([userId, readAt, createdAt])
+}
+
+model DisputeReply {
+ id String @id @onCreate(uuid())
+ disputeId String
+ dispute Dispute @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+ authorId String
+ author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+ authorRole String
+ body String
+ kind String @default("REPLY")
+ statusSnapshot String?
+ clientId String
+ createdAt DateTime @default(now()) @onCreate(now())
+ @@unique([disputeId, clientId])
+ @@index([disputeId, createdAt])
+}
+
+model DisputeEvidence {
+ id String @id @onCreate(uuid())
+ disputeId String
+ dispute Dispute @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+ uploadedById String
+ uploadedBy User @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+ storageKey String?
+ contentType String
+ sizeBytes Int
+ checksum String
+ retentionExpiresAt DateTime?
+ purgedAt DateTime?
+ createdAt DateTime @default(now()) @onCreate(now())
+ @@index([disputeId, createdAt])
+ @@index([retentionExpiresAt])
+}
+
+model OrderPaymentAttempt {
+  id String @id @onCreate(uuid())
+  orderId String
+  orderCurrency String
+  order Order @relation(fields: [orderId, orderCurrency], references: [id, currency], onDelete: Cascade)
+  idempotencyKey String @unique
+  reference String @unique
+  environment String
+  status String @default("PENDING")
+  amount Decimal(precision: 12, scale: 2)
+  expiresAt DateTime
+  completedAt DateTime?
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+  @@index([orderId, createdAt])
+  @@check(expression: sql`amount > 0`, name: "order_payment_amount_positive")
+}
+
+model ReviewReport {
+  id String @id @onCreate(uuid())
+  reviewType String
+  reviewId String
+  reporterId String
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason String
+  status String @default("OPEN")
+  adminNote String?
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+  @@unique([reviewType, reviewId, reporterId])
+  @@index([status, createdAt])
+}
+
+model CatalogueViewSession {
+ id String @id
+ createdAt DateTime @default(now()) @onCreate(now())
+ expiresAt DateTime
+ visits CatalogueProductVisit[]
+ @@index([expiresAt])
+}
+model CatalogueProductVisit {
+ id String @id @onCreate(uuid())
+ sessionId String
+ catalogueProductId String
+ createdAt DateTime @default(now()) @onCreate(now())
+ session CatalogueViewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+ catalogueProduct CatalogueProduct @relation(fields: [catalogueProductId], references: [id], onDelete: Cascade)
+ @@unique([sessionId, catalogueProductId])
+ @@index([catalogueProductId, sessionId])
+}

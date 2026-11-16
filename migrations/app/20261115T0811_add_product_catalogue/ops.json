@@ -1,0 +1,563 @@
+[
+  {
+    "id": "table.CatalogueProduct",
+    "label": "Create table \"CatalogueProduct\"",
+    "summary": "Creates table \"CatalogueProduct\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CatalogueProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CatalogueProduct\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProduct\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CatalogueProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CatalogueProduct\"",
+        "sql": "CREATE TABLE \"public\".\"CatalogueProduct\" (\n  \"commonName\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"representativeImage\" text,\n  \"slug\" text NOT NULL,\n  \"subcategoryId\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CatalogueProduct\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProduct\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CatalogueProduct\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.catalogueProductId",
+    "label": "Add column \"catalogueProductId\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "catalogueProductId",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"catalogueProductId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "catalogueProductId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"catalogueProductId\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"catalogueProductId\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"catalogueProductId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"catalogueProductId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "catalogueProductId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"catalogueProductId\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"catalogueProductId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "catalogueProductId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.grade",
+    "label": "Add column \"grade\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "grade",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"grade\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "grade"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"grade\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"grade\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"grade\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"grade\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "grade"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"grade\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"grade\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "grade",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CatalogueProduct.CatalogueProduct_slug_key",
+    "label": "Add unique constraint on \"CatalogueProduct\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CatalogueProduct_slug_key",
+        "table": "CatalogueProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogueProduct_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogueProduct_slug_key",
+          "public",
+          "\"public\".\"CatalogueProduct\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CatalogueProduct_slug_key\" on \"CatalogueProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CatalogueProduct_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"CatalogueProduct\" ADD CONSTRAINT \"CatalogueProduct_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CatalogueProduct_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CatalogueProduct_slug_key",
+          "public",
+          "\"public\".\"CatalogueProduct\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CatalogueProduct.CatalogueProduct_id_subcategoryId_key",
+    "label": "Add unique constraint on \"CatalogueProduct\" (id, subcategoryId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CatalogueProduct_id_subcategoryId_key",
+        "table": "CatalogueProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogueProduct_id_subcategoryId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogueProduct_id_subcategoryId_key",
+          "public",
+          "\"public\".\"CatalogueProduct\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CatalogueProduct_id_subcategoryId_key\" on \"CatalogueProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CatalogueProduct_id_subcategoryId_key\"",
+        "sql": "ALTER TABLE \"public\".\"CatalogueProduct\" ADD CONSTRAINT \"CatalogueProduct_id_subcategoryId_key\" UNIQUE (\"id\", \"subcategoryId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CatalogueProduct_id_subcategoryId_key\" exists on (id, subcategoryId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CatalogueProduct_id_subcategoryId_key",
+          "public",
+          "\"public\".\"CatalogueProduct\"",
+          "u",
+          "[\"id\",\"subcategoryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogueProduct.CatalogueProduct_subcategoryId_idx_d4b355f2",
+    "label": "Create index \"CatalogueProduct_subcategoryId_idx_d4b355f2\" on \"CatalogueProduct\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CatalogueProduct_subcategoryId_idx_d4b355f2",
+        "table": "CatalogueProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogueProduct_subcategoryId_idx_d4b355f2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProduct_subcategoryId_idx_d4b355f2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CatalogueProduct_subcategoryId_idx_d4b355f2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogueProduct_subcategoryId_idx_d4b355f2\"",
+        "sql": "CREATE INDEX \"CatalogueProduct_subcategoryId_idx_d4b355f2\" ON \"public\".\"CatalogueProduct\" (\"subcategoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogueProduct_subcategoryId_idx_d4b355f2\" exists on \"CatalogueProduct\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProduct_subcategoryId_idx_d4b355f2\"",
+          "i",
+          "I",
+          "\"public\".\"CatalogueProduct\"",
+          "btree",
+          "[\"subcategoryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogueProduct.CatalogueProduct_subcategoryId_name_idx_c82fdde7",
+    "label": "Create index \"CatalogueProduct_subcategoryId_name_idx_c82fdde7\" on \"CatalogueProduct\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CatalogueProduct_subcategoryId_name_idx_c82fdde7",
+        "table": "CatalogueProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogueProduct_subcategoryId_name_idx_c82fdde7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProduct_subcategoryId_name_idx_c82fdde7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CatalogueProduct_subcategoryId_name_idx_c82fdde7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogueProduct_subcategoryId_name_idx_c82fdde7\"",
+        "sql": "CREATE INDEX \"CatalogueProduct_subcategoryId_name_idx_c82fdde7\" ON \"public\".\"CatalogueProduct\" (\"subcategoryId\", \"name\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogueProduct_subcategoryId_name_idx_c82fdde7\" exists on \"CatalogueProduct\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProduct_subcategoryId_name_idx_c82fdde7\"",
+          "i",
+          "I",
+          "\"public\".\"CatalogueProduct\"",
+          "btree",
+          "[\"subcategoryId\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Product.Product_catalogueProductId_status_grade_idx_1c4c930a",
+    "label": "Create index \"Product_catalogueProductId_status_grade_idx_1c4c930a\" on \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Product_catalogueProductId_status_grade_idx_1c4c930a",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Product_catalogueProductId_status_grade_idx_1c4c930a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Product_catalogueProductId_status_grade_idx_1c4c930a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Product_catalogueProductId_status_grade_idx_1c4c930a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Product_catalogueProductId_status_grade_idx_1c4c930a\"",
+        "sql": "CREATE INDEX \"Product_catalogueProductId_status_grade_idx_1c4c930a\" ON \"public\".\"Product\" (\"catalogueProductId\", \"status\", \"grade\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Product_catalogueProductId_status_grade_idx_1c4c930a\" exists on \"Product\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Product_catalogueProductId_status_grade_idx_1c4c930a\"",
+          "i",
+          "I",
+          "\"public\".\"Product\"",
+          "btree",
+          "[\"catalogueProductId\",\"status\",\"grade\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Product.Product_catalogueProductId_subcategoryId_idx_41629c30",
+    "label": "Create index \"Product_catalogueProductId_subcategoryId_idx_41629c30\" on \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Product_catalogueProductId_subcategoryId_idx_41629c30",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Product_catalogueProductId_subcategoryId_idx_41629c30\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Product_catalogueProductId_subcategoryId_idx_41629c30\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Product_catalogueProductId_subcategoryId_idx_41629c30\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Product_catalogueProductId_subcategoryId_idx_41629c30\"",
+        "sql": "CREATE INDEX \"Product_catalogueProductId_subcategoryId_idx_41629c30\" ON \"public\".\"Product\" (\"catalogueProductId\", \"subcategoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Product_catalogueProductId_subcategoryId_idx_41629c30\" exists on \"Product\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Product_catalogueProductId_subcategoryId_idx_41629c30\"",
+          "i",
+          "I",
+          "\"public\".\"Product\"",
+          "btree",
+          "[\"catalogueProductId\",\"subcategoryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CatalogueProduct.CatalogueProduct_subcategoryId_fkey",
+    "label": "Add foreign key \"CatalogueProduct_subcategoryId_fkey\" on \"CatalogueProduct\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CatalogueProduct_subcategoryId_fkey",
+        "table": "CatalogueProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CatalogueProduct_subcategoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogueProduct_subcategoryId_fkey",
+          "public",
+          "\"public\".\"CatalogueProduct\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CatalogueProduct_subcategoryId_fkey\" on \"CatalogueProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CatalogueProduct_subcategoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CatalogueProduct\"\nADD CONSTRAINT \"CatalogueProduct_subcategoryId_fkey\"\nFOREIGN KEY (\"subcategoryId\")\nREFERENCES \"public\".\"Subcategory\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CatalogueProduct_subcategoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CatalogueProduct_subcategoryId_fkey",
+          "public",
+          "\"public\".\"CatalogueProduct\"",
+          "f",
+          "[\"subcategoryId\"]",
+          "\"public\".\"Subcategory\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Product.Product_catalogueProductId_subcategoryId_fkey",
+    "label": "Add foreign key \"Product_catalogueProductId_subcategoryId_fkey\" on \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Product_catalogueProductId_subcategoryId_fkey",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Product_catalogueProductId_subcategoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Product_catalogueProductId_subcategoryId_fkey",
+          "public",
+          "\"public\".\"Product\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Product_catalogueProductId_subcategoryId_fkey\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Product_catalogueProductId_subcategoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Product\"\nADD CONSTRAINT \"Product_catalogueProductId_subcategoryId_fkey\"\nFOREIGN KEY (\"catalogueProductId\", \"subcategoryId\")\nREFERENCES \"public\".\"CatalogueProduct\" (\"id\", \"subcategoryId\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Product_catalogueProductId_subcategoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Product_catalogueProductId_subcategoryId_fkey",
+          "public",
+          "\"public\".\"Product\"",
+          "f",
+          "[\"catalogueProductId\",\"subcategoryId\"]",
+          "\"public\".\"CatalogueProduct\"",
+          "[\"id\",\"subcategoryId\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

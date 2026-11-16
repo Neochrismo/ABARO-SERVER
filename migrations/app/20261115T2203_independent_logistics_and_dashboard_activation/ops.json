@@ -1,0 +1,1535 @@
+[
+  {
+    "id": "table.LogisticsApplication",
+    "label": "Create table \"LogisticsApplication\"",
+    "summary": "Creates table \"LogisticsApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LogisticsApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LogisticsApplication\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LogisticsApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LogisticsApplication\"",
+        "sql": "CREATE TABLE \"public\".\"LogisticsApplication\" (\n  \"activeKey\" text,\n  \"areas\" text NOT NULL,\n  \"consentVersion\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"details\" text NOT NULL,\n  \"evidence\" text DEFAULT '{}' NOT NULL,\n  \"id\" text NOT NULL,\n  \"providerId\" text NOT NULL,\n  \"purgedAt\" timestamptz(3),\n  \"requestType\" text NOT NULL,\n  \"requestedScope\" text NOT NULL,\n  \"retentionExpiresAt\" timestamptz(3) NOT NULL,\n  \"reviewNote\" text,\n  \"reviewedAt\" timestamptz(3),\n  \"reviewedById\" text,\n  \"state\" text DEFAULT 'DRAFT' NOT NULL,\n  \"submittedAt\" timestamptz(3),\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"LogisticsApplication_requestedScope_check_1626db0e\" CHECK (\"requestedScope\" IN ('LOCAL', 'NATIONAL', 'INTERNATIONAL')),\n  CONSTRAINT \"LogisticsApplication_state_check_34a6c35d\" CHECK (\"state\" IN ('DRAFT', 'PENDING', 'APPROVED', 'CHANGES_REQUESTED', 'EXPIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LogisticsApplication\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LogisticsApplication\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.address",
+    "label": "Add column \"address\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "address",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"address\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "address"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"address\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"address\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"address\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"address\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "address"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"address\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"address\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "address",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.approvedScope",
+    "label": "Add column \"approvedScope\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "approvedScope",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"approvedScope\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "approvedScope"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"approvedScope\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"approvedScope\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"approvedScope\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"approvedScope\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "approvedScope"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"approvedScope\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"approvedScope\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "approvedScope",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.city",
+    "label": "Add column \"city\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "city",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"city\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "city"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"city\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"city\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"city\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"city\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "city"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"city\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"city\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "city",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.contactEmail",
+    "label": "Add column \"contactEmail\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contactEmail",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contactEmail\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactEmail"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contactEmail\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"contactEmail\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"contactEmail\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contactEmail\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactEmail"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contactEmail\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"contactEmail\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactEmail",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.contactName",
+    "label": "Add column \"contactName\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contactName",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contactName\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contactName\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"contactName\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"contactName\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contactName\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contactName\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"contactName\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactName",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.contactPhone",
+    "label": "Add column \"contactPhone\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contactPhone",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contactPhone\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactPhone"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contactPhone\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"contactPhone\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"contactPhone\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contactPhone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactPhone"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contactPhone\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"contactPhone\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "contactPhone",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.country",
+    "label": "Add column \"country\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "country",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"country\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "country"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"country\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"country\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"country\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"country\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "country"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"country\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"country\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "country",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.dashboardEnabled",
+    "label": "Add column \"dashboardEnabled\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "dashboardEnabled",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"dashboardEnabled\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "dashboardEnabled"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"dashboardEnabled\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"dashboardEnabled\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"dashboardEnabled\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"dashboardEnabled\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "dashboardEnabled"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"dashboardEnabled\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"dashboardEnabled\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "dashboardEnabled",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"dashboardEnabled\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "dashboardEnabled",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.description",
+    "label": "Add column \"description\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "description",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"description\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "description"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"description\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"description\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"description\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"description\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "description"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"description\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"description\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "description",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.region",
+    "label": "Add column \"region\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "region",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"region\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "region"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"region\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"region\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"region\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"region\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "region"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"region\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"region\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "region",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsProvider.reviewNote",
+    "label": "Add column \"reviewNote\" to \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reviewNote",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reviewNote\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "reviewNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reviewNote\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reviewNote\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD COLUMN \"reviewNote\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reviewNote\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "reviewNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reviewNote\" on \"LogisticsProvider\""
+        }
+      },
+      {
+        "description": "verify column \"reviewNote\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "reviewNote",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.city",
+    "label": "Add column \"city\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "city",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"city\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "city"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"city\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"city\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"city\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"city\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "city"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"city\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"city\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "city",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.country",
+    "label": "Add column \"country\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "country",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"country\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "country"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"country\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"country\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"country\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"country\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "country"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"country\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"country\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "country",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.currency",
+    "label": "Add column \"currency\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "currency",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"currency\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "currency",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.fee",
+    "label": "Add column \"fee\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fee",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fee\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "fee"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fee\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fee\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"fee\" numeric(12,2)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fee\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "fee"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fee\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"fee\" has type \"numeric(12,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "fee",
+          "numeric(12,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.region",
+    "label": "Add column \"region\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "region",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"region\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "region"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"region\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"region\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"region\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"region\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "region"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"region\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"region\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "region",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerProfile.dashboardEnabled",
+    "label": "Add column \"dashboardEnabled\" to \"SellerProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "dashboardEnabled",
+        "table": "SellerProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"dashboardEnabled\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "dashboardEnabled"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"dashboardEnabled\" on \"SellerProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"dashboardEnabled\"",
+        "sql": "ALTER TABLE \"public\".\"SellerProfile\" ADD COLUMN \"dashboardEnabled\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"dashboardEnabled\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "dashboardEnabled"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"dashboardEnabled\" on \"SellerProfile\""
+        }
+      },
+      {
+        "description": "verify column \"dashboardEnabled\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "dashboardEnabled",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"dashboardEnabled\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerProfile",
+          "dashboardEnabled",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.primaryWorkspace",
+    "label": "Add column \"primaryWorkspace\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "primaryWorkspace",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"primaryWorkspace\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "primaryWorkspace"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"primaryWorkspace\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"primaryWorkspace\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"primaryWorkspace\" text DEFAULT 'BUYER' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"primaryWorkspace\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "primaryWorkspace"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"primaryWorkspace\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"primaryWorkspace\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "primaryWorkspace",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"primaryWorkspace\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "primaryWorkspace",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "setDefault.LogisticsProvider.isActive",
+    "label": "Set default on \"LogisticsProvider\".\"isActive\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isActive",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isActive\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsProvider",
+          "isActive"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"isActive\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set default on \"isActive\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ALTER COLUMN \"isActive\" SET DEFAULT false"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unique.LogisticsApplication.LogisticsApplication_activeKey_key",
+    "label": "Add unique constraint on \"LogisticsApplication\" (activeKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "LogisticsApplication_activeKey_key",
+        "table": "LogisticsApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LogisticsApplication_activeKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LogisticsApplication_activeKey_key",
+          "public",
+          "\"public\".\"LogisticsApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LogisticsApplication_activeKey_key\" on \"LogisticsApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"LogisticsApplication_activeKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsApplication\" ADD CONSTRAINT \"LogisticsApplication_activeKey_key\" UNIQUE (\"activeKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"LogisticsApplication_activeKey_key\" exists on (activeKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "LogisticsApplication_activeKey_key",
+          "public",
+          "\"public\".\"LogisticsApplication\"",
+          "u",
+          "[\"activeKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.LogisticsProvider.LogisticsProvider_approvedScope_check_cebc1115",
+    "label": "Add check constraint \"LogisticsProvider_approvedScope_check_cebc1115\" on \"LogisticsProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "LogisticsProvider_approvedScope_check_cebc1115",
+        "table": "LogisticsProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LogisticsProvider_approvedScope_check_cebc1115\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LogisticsProvider_approvedScope_check_cebc1115",
+          "public",
+          "\"public\".\"LogisticsProvider\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LogisticsProvider_approvedScope_check_cebc1115\" on \"LogisticsProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"LogisticsProvider_approvedScope_check_cebc1115\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsProvider\" ADD CONSTRAINT \"LogisticsProvider_approvedScope_check_cebc1115\" CHECK (\"approvedScope\" IN ('LOCAL', 'NATIONAL', 'INTERNATIONAL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"LogisticsProvider_approvedScope_check_cebc1115\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "LogisticsProvider_approvedScope_check_cebc1115",
+          "public",
+          "\"public\".\"LogisticsProvider\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.User.User_primaryWorkspace_check_474de0fd",
+    "label": "Add check constraint \"User_primaryWorkspace_check_474de0fd\" on \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "User_primaryWorkspace_check_474de0fd",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_primaryWorkspace_check_474de0fd\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_primaryWorkspace_check_474de0fd",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_primaryWorkspace_check_474de0fd\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"User_primaryWorkspace_check_474de0fd\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_primaryWorkspace_check_474de0fd\" CHECK (\"primaryWorkspace\" IN ('BUYER', 'SELLER', 'LOGISTICS'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"User_primaryWorkspace_check_474de0fd\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "User_primaryWorkspace_check_474de0fd",
+          "public",
+          "\"public\".\"User\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LogisticsApplication.LogisticsApplication_providerId_createdAt_idx_e4279843",
+    "label": "Create index \"LogisticsApplication_providerId_createdAt_idx_e4279843\" on \"LogisticsApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LogisticsApplication_providerId_createdAt_idx_e4279843",
+        "table": "LogisticsApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LogisticsApplication_providerId_createdAt_idx_e4279843\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication_providerId_createdAt_idx_e4279843\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LogisticsApplication_providerId_createdAt_idx_e4279843\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LogisticsApplication_providerId_createdAt_idx_e4279843\"",
+        "sql": "CREATE INDEX \"LogisticsApplication_providerId_createdAt_idx_e4279843\" ON \"public\".\"LogisticsApplication\" (\"providerId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LogisticsApplication_providerId_createdAt_idx_e4279843\" exists on \"LogisticsApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication_providerId_createdAt_idx_e4279843\"",
+          "i",
+          "I",
+          "\"public\".\"LogisticsApplication\"",
+          "btree",
+          "[\"providerId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LogisticsApplication.LogisticsApplication_providerId_idx_d1904c54",
+    "label": "Create index \"LogisticsApplication_providerId_idx_d1904c54\" on \"LogisticsApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LogisticsApplication_providerId_idx_d1904c54",
+        "table": "LogisticsApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LogisticsApplication_providerId_idx_d1904c54\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication_providerId_idx_d1904c54\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LogisticsApplication_providerId_idx_d1904c54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LogisticsApplication_providerId_idx_d1904c54\"",
+        "sql": "CREATE INDEX \"LogisticsApplication_providerId_idx_d1904c54\" ON \"public\".\"LogisticsApplication\" (\"providerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LogisticsApplication_providerId_idx_d1904c54\" exists on \"LogisticsApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication_providerId_idx_d1904c54\"",
+          "i",
+          "I",
+          "\"public\".\"LogisticsApplication\"",
+          "btree",
+          "[\"providerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LogisticsApplication.LogisticsApplication_state_submittedAt_idx_4ef7dbbe",
+    "label": "Create index \"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\" on \"LogisticsApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LogisticsApplication_state_submittedAt_idx_4ef7dbbe",
+        "table": "LogisticsApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\"",
+        "sql": "CREATE INDEX \"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\" ON \"public\".\"LogisticsApplication\" (\"state\", \"submittedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\" exists on \"LogisticsApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LogisticsApplication_state_submittedAt_idx_4ef7dbbe\"",
+          "i",
+          "I",
+          "\"public\".\"LogisticsApplication\"",
+          "btree",
+          "[\"state\",\"submittedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LogisticsApplication.LogisticsApplication_providerId_fkey",
+    "label": "Add foreign key \"LogisticsApplication_providerId_fkey\" on \"LogisticsApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LogisticsApplication_providerId_fkey",
+        "table": "LogisticsApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LogisticsApplication_providerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LogisticsApplication_providerId_fkey",
+          "public",
+          "\"public\".\"LogisticsApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LogisticsApplication_providerId_fkey\" on \"LogisticsApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LogisticsApplication_providerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsApplication\"\nADD CONSTRAINT \"LogisticsApplication_providerId_fkey\"\nFOREIGN KEY (\"providerId\")\nREFERENCES \"public\".\"LogisticsProvider\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LogisticsApplication_providerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LogisticsApplication_providerId_fkey",
+          "public",
+          "\"public\".\"LogisticsApplication\"",
+          "f",
+          "[\"providerId\"]",
+          "\"public\".\"LogisticsProvider\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

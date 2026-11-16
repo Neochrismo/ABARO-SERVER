@@ -1,0 +1,540 @@
+[
+  {
+    "id": "table.ListingQuotaEvent",
+    "label": "Create table \"ListingQuotaEvent\"",
+    "summary": "Creates table \"ListingQuotaEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ListingQuotaEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ListingQuotaEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ListingQuotaEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ListingQuotaEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ListingQuotaEvent\"",
+        "sql": "CREATE TABLE \"public\".\"ListingQuotaEvent\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"period\" text NOT NULL,\n  \"productId\" text NOT NULL,\n  \"profileId\" text NOT NULL,\n  \"subcategoryId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ListingQuotaEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ListingQuotaEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ListingQuotaEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SellerVerificationSubmission",
+    "label": "Create table \"SellerVerificationSubmission\"",
+    "summary": "Creates table \"SellerVerificationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SellerVerificationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SellerVerificationSubmission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SellerVerificationSubmission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SellerVerificationSubmission\"",
+        "sql": "CREATE TABLE \"public\".\"SellerVerificationSubmission\" (\n  \"activeDraftKey\" text,\n  \"challenge\" text NOT NULL,\n  \"challengeExpiresAt\" timestamptz(3) NOT NULL,\n  \"consentVersion\" text,\n  \"country\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"evidence\" text DEFAULT '{}' NOT NULL,\n  \"id\" text NOT NULL,\n  \"numberCiphertext\" text,\n  \"numberLast4\" text,\n  \"profileId\" text NOT NULL,\n  \"profileSnapshot\" text NOT NULL,\n  \"purgedAt\" timestamptz(3),\n  \"retentionExpiresAt\" timestamptz(3) NOT NULL,\n  \"reviewNote\" text,\n  \"reviewedAt\" timestamptz(3),\n  \"reviewedById\" text,\n  \"sellerKind\" text NOT NULL,\n  \"state\" text DEFAULT 'DRAFT' NOT NULL,\n  \"submittedAt\" timestamptz(3),\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SellerVerificationSubmission_sellerKind_check_0b3efb51\" CHECK (\"sellerKind\" IN ('INDIVIDUAL', 'BUSINESS')),\n  CONSTRAINT \"SellerVerificationSubmission_state_check_34a6c35d\" CHECK (\"state\" IN ('DRAFT', 'PENDING', 'APPROVED', 'CHANGES_REQUESTED', 'EXPIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SellerVerificationSubmission\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SellerVerificationSubmission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ListingQuotaEvent.ListingQuotaEvent_productId_key",
+    "label": "Add unique constraint on \"ListingQuotaEvent\" (productId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ListingQuotaEvent_productId_key",
+        "table": "ListingQuotaEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ListingQuotaEvent_productId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ListingQuotaEvent_productId_key",
+          "public",
+          "\"public\".\"ListingQuotaEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ListingQuotaEvent_productId_key\" on \"ListingQuotaEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ListingQuotaEvent_productId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ListingQuotaEvent\" ADD CONSTRAINT \"ListingQuotaEvent_productId_key\" UNIQUE (\"productId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ListingQuotaEvent_productId_key\" exists on (productId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ListingQuotaEvent_productId_key",
+          "public",
+          "\"public\".\"ListingQuotaEvent\"",
+          "u",
+          "[\"productId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.SellerVerificationSubmission.SellerVerificationSubmission_activeDraftKey_key",
+    "label": "Add unique constraint on \"SellerVerificationSubmission\" (activeDraftKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SellerVerificationSubmission_activeDraftKey_key",
+        "table": "SellerVerificationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SellerVerificationSubmission_activeDraftKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SellerVerificationSubmission_activeDraftKey_key",
+          "public",
+          "\"public\".\"SellerVerificationSubmission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SellerVerificationSubmission_activeDraftKey_key\" on \"SellerVerificationSubmission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SellerVerificationSubmission_activeDraftKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"SellerVerificationSubmission\" ADD CONSTRAINT \"SellerVerificationSubmission_activeDraftKey_key\" UNIQUE (\"activeDraftKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"SellerVerificationSubmission_activeDraftKey_key\" exists on (activeDraftKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "SellerVerificationSubmission_activeDraftKey_key",
+          "public",
+          "\"public\".\"SellerVerificationSubmission\"",
+          "u",
+          "[\"activeDraftKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ListingQuotaEvent.ListingQuotaEvent_profileId_idx_d9cdfcaf",
+    "label": "Create index \"ListingQuotaEvent_profileId_idx_d9cdfcaf\" on \"ListingQuotaEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ListingQuotaEvent_profileId_idx_d9cdfcaf",
+        "table": "ListingQuotaEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ListingQuotaEvent_profileId_idx_d9cdfcaf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ListingQuotaEvent_profileId_idx_d9cdfcaf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ListingQuotaEvent_profileId_idx_d9cdfcaf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ListingQuotaEvent_profileId_idx_d9cdfcaf\"",
+        "sql": "CREATE INDEX \"ListingQuotaEvent_profileId_idx_d9cdfcaf\" ON \"public\".\"ListingQuotaEvent\" (\"profileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ListingQuotaEvent_profileId_idx_d9cdfcaf\" exists on \"ListingQuotaEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ListingQuotaEvent_profileId_idx_d9cdfcaf\"",
+          "i",
+          "I",
+          "\"public\".\"ListingQuotaEvent\"",
+          "btree",
+          "[\"profileId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ListingQuotaEvent.ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54",
+    "label": "Create index \"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\" on \"ListingQuotaEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54",
+        "table": "ListingQuotaEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\"",
+        "sql": "CREATE INDEX \"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\" ON \"public\".\"ListingQuotaEvent\" (\"profileId\", \"subcategoryId\", \"period\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\" exists on \"ListingQuotaEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ListingQuotaEvent_profileId_subcategoryId_period_idx_61844a54\"",
+          "i",
+          "I",
+          "\"public\".\"ListingQuotaEvent\"",
+          "btree",
+          "[\"profileId\",\"subcategoryId\",\"period\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SellerVerificationSubmission.SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b",
+    "label": "Create index \"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\" on \"SellerVerificationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b",
+        "table": "SellerVerificationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\"",
+        "sql": "CREATE INDEX \"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\" ON \"public\".\"SellerVerificationSubmission\" (\"profileId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\" exists on \"SellerVerificationSubmission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission_profileId_createdAt_idx_38b1bc1b\"",
+          "i",
+          "I",
+          "\"public\".\"SellerVerificationSubmission\"",
+          "btree",
+          "[\"profileId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SellerVerificationSubmission.SellerVerificationSubmission_profileId_idx_d9cdfcaf",
+    "label": "Create index \"SellerVerificationSubmission_profileId_idx_d9cdfcaf\" on \"SellerVerificationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SellerVerificationSubmission_profileId_idx_d9cdfcaf",
+        "table": "SellerVerificationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SellerVerificationSubmission_profileId_idx_d9cdfcaf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission_profileId_idx_d9cdfcaf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SellerVerificationSubmission_profileId_idx_d9cdfcaf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SellerVerificationSubmission_profileId_idx_d9cdfcaf\"",
+        "sql": "CREATE INDEX \"SellerVerificationSubmission_profileId_idx_d9cdfcaf\" ON \"public\".\"SellerVerificationSubmission\" (\"profileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SellerVerificationSubmission_profileId_idx_d9cdfcaf\" exists on \"SellerVerificationSubmission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission_profileId_idx_d9cdfcaf\"",
+          "i",
+          "I",
+          "\"public\".\"SellerVerificationSubmission\"",
+          "btree",
+          "[\"profileId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SellerVerificationSubmission.SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe",
+    "label": "Create index \"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\" on \"SellerVerificationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe",
+        "table": "SellerVerificationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\"",
+        "sql": "CREATE INDEX \"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\" ON \"public\".\"SellerVerificationSubmission\" (\"state\", \"submittedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\" exists on \"SellerVerificationSubmission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SellerVerificationSubmission_state_submittedAt_idx_4ef7dbbe\"",
+          "i",
+          "I",
+          "\"public\".\"SellerVerificationSubmission\"",
+          "btree",
+          "[\"state\",\"submittedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ListingQuotaEvent.ListingQuotaEvent_profileId_fkey",
+    "label": "Add foreign key \"ListingQuotaEvent_profileId_fkey\" on \"ListingQuotaEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ListingQuotaEvent_profileId_fkey",
+        "table": "ListingQuotaEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ListingQuotaEvent_profileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ListingQuotaEvent_profileId_fkey",
+          "public",
+          "\"public\".\"ListingQuotaEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ListingQuotaEvent_profileId_fkey\" on \"ListingQuotaEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ListingQuotaEvent_profileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ListingQuotaEvent\"\nADD CONSTRAINT \"ListingQuotaEvent_profileId_fkey\"\nFOREIGN KEY (\"profileId\")\nREFERENCES \"public\".\"SellerProfile\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ListingQuotaEvent_profileId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ListingQuotaEvent_profileId_fkey",
+          "public",
+          "\"public\".\"ListingQuotaEvent\"",
+          "f",
+          "[\"profileId\"]",
+          "\"public\".\"SellerProfile\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SellerVerificationSubmission.SellerVerificationSubmission_profileId_fkey",
+    "label": "Add foreign key \"SellerVerificationSubmission_profileId_fkey\" on \"SellerVerificationSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SellerVerificationSubmission_profileId_fkey",
+        "table": "SellerVerificationSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SellerVerificationSubmission_profileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SellerVerificationSubmission_profileId_fkey",
+          "public",
+          "\"public\".\"SellerVerificationSubmission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SellerVerificationSubmission_profileId_fkey\" on \"SellerVerificationSubmission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SellerVerificationSubmission_profileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SellerVerificationSubmission\"\nADD CONSTRAINT \"SellerVerificationSubmission_profileId_fkey\"\nFOREIGN KEY (\"profileId\")\nREFERENCES \"public\".\"SellerProfile\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SellerVerificationSubmission_profileId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SellerVerificationSubmission_profileId_fkey",
+          "public",
+          "\"public\".\"SellerVerificationSubmission\"",
+          "f",
+          "[\"profileId\"]",
+          "\"public\".\"SellerProfile\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

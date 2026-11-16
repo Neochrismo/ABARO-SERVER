@@ -1,0 +1,120 @@
+[
+  {
+    "name": "Food Crops",
+    "slug": "food-crops",
+    "subcategories": [
+      {
+        "name": "Cereals",
+        "slug": "cereals"
+      },
+      {
+        "name": "Legumes",
+        "slug": "legumes"
+      },
+      {
+        "name": "Root & Tuber Crops",
+        "slug": "root-and-tuber-crops"
+      },
+      {
+        "name": "Oil & Sugar Crops",
+        "slug": "oil-and-sugar-crops"
+      },
+      {
+        "name": "Fruit Crops",
+        "slug": "fruit-crops"
+      },
+      {
+        "name": "Fruits & Nuts",
+        "slug": "fruits-and-nuts"
+      }
+    ]
+  },
+  {
+    "name": "Cash Crops",
+    "slug": "cash-crops",
+    "subcategories": [
+      {
+        "name": "Fibre Crops",
+        "slug": "fibre-crops"
+      },
+      {
+        "name": "Beverage Crops",
+        "slug": "beverage-crops"
+      },
+      {
+        "name": "Fruits & Nuts",
+        "slug": "fruits-and-nuts"
+      },
+      {
+        "name": "Oil & Sugar Crops",
+        "slug": "oil-and-sugar-crops"
+      },
+      {
+        "name": "Leaf",
+        "slug": "leaf"
+      }
+    ]
+  },
+  {
+    "name": "Animal Products",
+    "slug": "animal-products",
+    "subcategories": [
+      {
+        "name": "Meat & Poultry",
+        "slug": "meat-and-poultry"
+      },
+      {
+        "name": "Insect Products",
+        "slug": "insect-products"
+      },
+      {
+        "name": "By Products",
+        "slug": "by-products"
+      }
+    ]
+  },
+  {
+    "name": "Aquatic Products",
+    "slug": "aquatic-products",
+    "subcategories": [
+      {
+        "name": "Processed Fish",
+        "slug": "processed-fish"
+      },
+      {
+        "name": "Fingerlings",
+        "slug": "fingerlings"
+      },
+      {
+        "name": "Ornamental Fish",
+        "slug": "ornamental-fish"
+      },
+      {
+        "name": "Fish By Products",
+        "slug": "fish-by-products"
+      },
+      {
+        "name": "Broodstock",
+        "slug": "broodstock"
+      }
+    ]
+  },
+  {
+    "name": "Forestry Products",
+    "slug": "forestry-products",
+    "subcategories": [
+      {
+        "name": "Log & Timber",
+        "slug": "log-and-timber"
+      },
+      {
+        "name": "Firewood & Charcoal",
+        "slug": "firewood-and-charcoal"
+      },
+      {
+        "name": "Non Timber Forest Products",
+        "slug": "non-timber-forest-products"
+      }
+    ]
+  }
+]

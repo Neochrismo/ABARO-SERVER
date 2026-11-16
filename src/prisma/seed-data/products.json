@@ -1,0 +1,922 @@
+[
+  {
+    "name": "maize",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/maize.jpg",
+    "description": "Maize is a cereal grain first domesticated by indigenous peoples in southern Mexico about 10,000 years ago. It is the most widely grown grain crop throughout the Americas, with 1.4 billion metric tons grown annually."
+  },
+  {
+    "name": "rice",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/rice.jpg",
+    "description": "Rice is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Oryza sativa or Oryza glaberrima."
+  },
+  {
+    "name": "fonio",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/fonio.jpg",
+    "description": "Fonio is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Digitaria exilis."
+  },
+  {
+    "name": "barley",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/barley.jpg",
+    "description": "Barley is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Hordeum vulgare."
+  },
+  {
+    "name": "sorghum",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/sorghum.jpg",
+    "description": "Sorghum is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Sorghum bicolor."
+  },
+  {
+    "name": "oats",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/oats.jpg",
+    "description": "Oats is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Avena sativa."
+  },
+  {
+    "name": "millet",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/millet.jpg",
+    "description": "Millet is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Panicum miliaceum."
+  },
+  {
+    "name": "rye",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/rye.jpg",
+    "description": "Rye is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Secale cereale."
+  },
+  {
+    "name": "soybean",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/soybeans.jpg",
+    "description": "Soybean is a legume and one of the most important food crops in the world. It is the seed of the plant species Glycine max."
+  },
+  {
+    "name": "lentils",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/lentils.jpg",
+    "description": "Lentils are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Lens culinaris."
+  },
+  {
+    "name": "triticale",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Cereals",
+    "image": "/food-crops-pictures/cereals/triticale.jpg",
+    "description": "Triticale is a cereal grain and one of the most important food crops in the world. It is the seed of the grass species Triticale."
+  },
+  {
+    "name": "kidney beans",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/kidney-beans.jpg",
+    "description": "Kidney beans are a type of legume and one of the most important food crops in the world. They are the seed of various plant species within the family Fabaceae."
+  },
+  {
+    "name": "chickpeas",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/chickpeas.jpg",
+    "description": "Chickpeas are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Cicer arietinum."
+  },
+  {
+    "name": "faba beans",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/faba-beans.jpg",
+    "description": "Faba beans are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Vicia faba."
+  },
+  {
+    "name": "peanuts",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/peanuts.jpg",
+    "description": "Peanuts are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Arachis hypogaea."
+  },
+  {
+    "name": "pigeon peas",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/pigeon-peas.jpg",
+    "description": "Pigeon peas are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Cajanus cajan."
+  },
+  {
+    "name": "mung beans",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/muny-beans.jpg",
+    "description": "Mung beans are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Vigna radiata."
+  },
+  {
+    "name": "green and yellow peas",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/green-and-yellow-peas.jpg",
+    "description": "Green and yellow peas are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Pisum sativum."
+  },
+  {
+    "name": "faba beans",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Legumes",
+    "image": "/food-crops-pictures/legumes/faba-beans.jpg",
+    "description": "Faba beans are a type of legume and one of the most important food crops in the world. They are the seed of the plant species Vicia faba."
+  },
+  {
+    "name": "sweet potatoes",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/sweet-potatoes.jpg",
+    "description": "Sweet potatoes are a type of root crop and one of the most important food crops in the world. They are the storage roots of the plant species Ipomoea batatas."
+  },
+  {
+    "name": "cassava",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/cassava.jpg",
+    "description": "Cassava is a type of root crop and one of the most important food crops in the world. It is the storage root of the plant species Manihot esculenta."
+  },
+  {
+    "name": "yams",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/yams.jpg",
+    "description": "Yams are a type of root crop and one of the most important food crops in the world. They are the storage roots of the plant species Dioscorea."
+  },
+  {
+    "name": "taro(cocoyam)",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/cocoyam.jpg",
+    "description": "Taro is a type of root crop and one of the most important food crops in the world. It is the storage root of the plant species Colocasia esculenta."
+  },
+  {
+    "name": "beetroot",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/beetroot.jpg",
+    "description": "Beetroot is a type of root crop and one of the most important food crops in the world. It is the storage root of the plant species Beta vulgaris."
+  },
+  {
+    "name": "carrots",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/carrots.jpg",
+    "description": "Carrots are a type of root crop and one of the most important food crops in the world. They are the storage roots of the plant species Daucus carota."
+  },
+  {
+    "name": "irish potatoes",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/irish-potato.jpg",
+    "description": "Parsnips are a type of root crop and one of the most important food crops in the world. They are the storage roots of the plant species Pastinaca sativa."
+  },
+  {
+    "name": "radishes",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Root & Tuber Crops",
+    "image": "/food-crops-pictures/tubers-and-roots/radishes.jpg",
+    "description": "Radishes are a type of root crop and one of the most important food crops in the world. They are the storage roots of the plant species Raphanus sativus."
+  },
+  {
+    "name": "palm oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/palm-oil.jpg",
+    "description": "Palm oil is a type of edible oil and one of the most important food crops in the world. It is extracted from the fruit of the oil palm tree."
+  },
+  {
+    "name": "vegetable oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "",
+    "description": "Vegetable oil is a type of edible oil and one of the most important food crops in the world. It is extracted from various plants."
+  },
+  {
+    "name": "coconut oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/coconut-oil.jpg",
+    "description": "Coconut oil is a type of edible oil and one of the most important food crops in the world. It is extracted from the flesh of mature coconuts."
+  },
+  {
+    "name": "soybean oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/soybean-oil.jpg",
+    "description": "Soybean oil is a type of edible oil and one of the most important food crops in the world. It is extracted from soybeans."
+  },
+  {
+    "name": "sunflower oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/dried-sunflower.jpg",
+    "description": "Sunflower oil is a type of edible oil and one of the most important food crops in the world. It is extracted from sunflower seeds."
+  },
+  {
+    "name": "olive oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/olive-oil.jpg",
+    "description": "Olive oil is a type of edible oil and one of the most important food crops in the world. It is extracted from the fruit of the olive tree."
+  },
+  {
+    "name": "peanut oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "",
+    "description": "Peanut oil is a type of edible oil and one of the most important food crops in the world. It is extracted from peanuts."
+  },
+  {
+    "name": "cottonseed oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "",
+    "description": "Cottonseed oil is a type of edible oil and one of the most important food crops in the world. It is extracted from cotton seeds."
+  },
+  {
+    "name": "rapeseed oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/rapeseed-oil.jpg",
+    "description": "Rapeseed oil is a type of edible oil and one of the most important food crops in the world. It is extracted from rapeseed."
+  },
+  {
+    "name": "safflower oil",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/safflower-oil.jpg",
+    "description": "Safflower oil is a type of edible oil and one of the most important food crops in the world. It is extracted from safflower seeds."
+  },
+  {
+    "name": "sugarcane",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/sugarcane.jpg",
+    "description": "Sugarcane is a type of grass that is cultivated for its sweet juice, which is processed into sugar."
+  },
+  {
+    "name": "beet sugar",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/sugar-beet.jpg",
+    "description": "Beet sugar is a type of sugar derived from sugar beets."
+  },
+  {
+    "name": "sugar beet",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "",
+    "description": "Sugar beet is a root vegetable cultivated for its high sugar content, which is processed into sugar."
+  },
+  {
+    "name": "sweet sorghum",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/food-crops-pictures/oil-and-sugar/sweet-sorghum.jpg",
+    "description": "Sweet sorghum is a type of sorghum cultivated for its sweet juice, which can be processed into syrup or biofuel."
+  },
+  {
+    "name": "safflower",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "",
+    "description": "Safflower is a type of flowering plant cultivated for its seeds, which are used to produce oil."
+  },
+  {
+    "name": "stevia",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "",
+    "description": "Stevia is a type of flowering plant cultivated for its leaves, which are used to produce a natural sweetener."
+  },
+  {
+    "name": "cocoa",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Beverage Crops",
+    "image": "/cashcrops/beverage/cocoa-seed1.jpg",
+    "description": "Cocoa is a type of tree cultivated for its seeds, which are used to produce chocolate."
+  },
+  {
+    "name": "coffee",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Beverage Crops",
+    "image": "/cashcrops/beverage/coffee-beans.jpg",
+    "description": "Coffee is a type of tree cultivated for its seeds, which are used to produce coffee."
+  },
+  {
+    "name": "tea",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Beverage Crops",
+    "image": "/cashcrops/beverage/tea-plant.jpg",
+    "description": "Tea is a type of tree cultivated for its leaves, which are used to produce tea."
+  },
+  {
+    "name": "cotton",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Fibre Crops",
+    "image": "/cashcrops/fibre/cotton.jpg",
+    "description": "Cotton is a type of plant cultivated for its fibers, which are used to produce textile."
+  },
+  {
+    "name": "jute",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Fibre Crops",
+    "image": "/cashcrops/fibre/jute.jpg",
+    "description": "Jute is a type of plant cultivated for its fibers, which are used to produce textile."
+  },
+  {
+    "name": "hemp",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Fibre Crops",
+    "image": "/cashcrops/fibre/hemp.jpg",
+    "description": "Hemp is a type of plant cultivated for its fibers, which are used to produce textile."
+  },
+  {
+    "name": "flax",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Fibre Crops",
+    "image": "",
+    "description": "Flax is a type of plant cultivated for its fibers, which are used to produce textile."
+  },
+  {
+    "name": "sisal",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Fibre Crops",
+    "image": "/cashcrops/fibre/sisal.jpg",
+    "description": "Sisal is a type of plant cultivated for its fibers, which are used to produce textile."
+  },
+  {
+    "name": "oil palm",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/cashcrops/fibre/oil-palm.jpg",
+    "description": "Oil palm is a type of tree cultivated for its fruit, which is used to produce palm oil."
+  },
+  {
+    "name": "cottonseed",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "/cashcrops/fibre/cotton2.jpg",
+    "description": "Cottonseed is the seed of the cotton plant, used primarily for oil extraction."
+  },
+  {
+    "name": "groundnut",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "Oil & Sugar Crops",
+    "image": "",
+    "description": "Groundnut is a type of plant cultivated for its seeds, which are used to produce groundnut oil."
+  },
+  {
+    "name": "pineapple",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Fruit Crops",
+    "image": "",
+    "description": "Pineapple is a tropical fruit cultivated for its sweet and juicy flesh."
+  },
+  {
+    "name": "banana",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Fruit Crops",
+    "image": "",
+    "description": "Banana is a tropical fruit cultivated for its sweet and creamy flesh."
+  },
+  {
+    "name": "mango",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Fruit Crops",
+    "image": "",
+    "description": "Mango is a tropical fruit cultivated for its sweet and juicy flesh."
+  },
+  {
+    "name": "orange",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Fruit Crops",
+    "image": "",
+    "description": "Orange is a tropical fruit cultivated for its sweet and juicy flesh."
+  },
+  {
+    "name": "grape",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Fruit Crops",
+    "image": "",
+    "description": "Grape is a small, round fruit cultivated for its sweet and juicy flesh."
+  },
+  {
+    "name": "watermelon",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Fruit Crops",
+    "image": "",
+    "description": "Watermelon is a large, juicy fruit cultivated for its sweet flesh."
+  },
+  {
+    "name": "strawberry",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "Fruit Crops",
+    "image": "",
+    "description": "Strawberry is a small, red fruit cultivated for its sweet and juicy flesh."
+  },
+  {
+    "name": "kola nut",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "fruits & Nuts",
+    "image": "",
+    "description": "Kola nut is a tropical fruit cultivated for its edible seeds."
+  },
+  {
+    "name": "cashew nut",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "fruits & Nuts",
+    "image": "",
+    "description": "Cashew nut is a tropical fruit cultivated for its edible seeds."
+  },
+  {
+    "name": "avocado",
+    "commonName": "",
+    "category": "Food Crops",
+    "subCategory": "fruits & Nuts",
+    "image": "",
+    "description": "Avocado is a tropical fruit cultivated for its creamy, nutritious flesh."
+  },
+  {
+    "name": "tobacco",
+    "commonName": "",
+    "category": "cash Crops",
+    "subCategory": "leaf",
+    "image": "",
+    "description": "Tobacco is a cash crop cultivated for its leaves, which are processed into various tobacco products."
+  },
+  {
+    "name": "logs",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "log-and-timber",
+    "image": "",
+    "description": "Logs are the stems or branches of trees that have been cut and processed for various uses."
+  },
+  {
+    "name": "timber",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "log-and-timber",
+    "image": "",
+    "description": "Timber is wood that has been processed for use in construction and other purposes."
+  },
+  {
+    "name": "pulpwood",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "log-and-timber",
+    "image": "",
+    "description": "Pulpwood is wood that has been processed for use in paper and pulp production."
+  },
+  {
+    "name": "firewood",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "firewood-and-charcoal",
+    "image": "",
+    "description": "Firewood is wood that has been processed for use as fuel."
+  },
+  {
+    "name": "bamboo",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "log-and-timber",
+    "image": "",
+    "description": "Bamboo is a fast-growing grass that is widely used for construction, furniture, and other purposes."
+  },
+  {
+    "name": "cork",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "log-and-timber",
+    "image": "",
+    "description": "Cork is the bark of the cork oak tree, used for making stoppers and other products."
+  },
+  {
+    "name": "resin",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "non-timber-forest-products",
+    "image": "",
+    "description": "Resin is a sticky, viscous substance produced by trees, used for various industrial applications."
+  },
+  {
+    "name": "latex",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "non-timber-forest-products",
+    "image": "",
+    "description": "Latex is a milky fluid found in certain plants, used for making rubber and other products."
+  },
+  {
+    "name": "gums",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "non-timber-forest-products",
+    "image": "",
+    "description": "Gums are sticky, viscous substances produced by trees, used for various industrial applications."
+  },
+  {
+    "name": "bark",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "non-timber-forest-products",
+    "image": "",
+    "description": "Bark is the outer covering of a tree trunk, used for various purposes including construction and crafts."
+  },
+  {
+    "name": "leaves",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "non-timber-forest-products",
+    "image": "",
+    "description": "Leaves are the flat, green parts of plants that perform photosynthesis."
+  },
+  {
+    "name": "planks",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "log-and-timber",
+    "image": "",
+    "description": "Planks are strips of wood, typically used for construction and furniture making."
+  },
+  {
+    "name": "sawdust",
+    "commonName": "",
+    "category": "Forest Products",
+    "subCategory": "non-timber-forest-products",
+    "image": "",
+    "description": "Sawdust is the fine powder produced when wood is cut, used for various applications including fuel and bedding."
+  },
+  {
+    "name": "catfish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "",
+    "description": "Catfish fingerlings are young catfish, typically used for aquaculture and fish farming."
+  },
+  {
+    "name": "tilapia",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "/aquaticproducts/broodstock/tilapia-fingerlings.jpg",
+    "description": "Tilapia fingerlings are young tilapia fish, typically used for aquaculture and fish farming."
+  },
+  {
+    "name": "goldfish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "",
+    "description": "Goldfish fingerlings are young goldfish, typically used for aquaculture and ornamental fish farming."
+  },
+  {
+    "name": "koi fish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "",
+    "description": "Koi fish fingerlings are young koi fish, typically used for aquaculture and ornamental fish farming."
+  },
+  {
+    "name": "shrimp",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "",
+    "description": "Shrimp fingerlings are young shrimp, typically used for aquaculture and fish farming."
+  },
+  {
+    "name": "lobster",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "",
+    "description": "Lobster fingerlings are young lobster, typically used for aquaculture and fish farming."
+  },
+  {
+    "name": "crab",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "",
+    "description": "Crab fingerlings are young crab, typically used for aquaculture and fish farming."
+  },
+  {
+    "name": "oyster",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fingerlings",
+    "image": "",
+    "description": "Oyster fingerlings are young oysters, typically used for aquaculture and fish farming."
+  },
+  {
+    "name": "catfish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Catfish broodstock are mature catfish used for breeding and aquaculture."
+  },
+  {
+    "name": "tilapia",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Tilapia broodstock are mature tilapia used for breeding and aquaculture."
+  },
+  {
+    "name": "goldfish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Goldfish broodstock are mature goldfish used for breeding and aquaculture."
+  },
+  {
+    "name": "koi fish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Koi fish broodstock are mature koi fish used for breeding and aquaculture."
+  },
+  {
+    "name": "shrimp",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Shrimp broodstock are mature shrimp used for breeding and aquaculture."
+  },
+  {
+    "name": "lobster",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Lobster broodstock are mature lobster used for breeding and aquaculture."
+  },
+  {
+    "name": "crab",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Crab broodstock are mature crab used for breeding and aquaculture."
+  },
+  {
+    "name": "oyster",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Oyster broodstock are mature oysters used for breeding and aquaculture."
+  },
+  {
+    "name": "shrimp",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Shrimp broodstock are mature shrimp used for breeding and aquaculture."
+  },
+  {
+    "name": "lobster",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "Broodstock",
+    "image": "",
+    "description": "Lobster broodstock are mature lobster used for breeding and aquaculture."
+  },
+  {
+    "name": "Dried catfish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "processed fish",
+    "image": "",
+    "description": "Dried catfish are catfish that have been dried for preservation and storage."
+  },
+  {
+    "name": "Dried tilapia",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "processed fish",
+    "image": "",
+    "description": "Dried tilapia are tilapia that have been dried for preservation and storage."
+  },
+  {
+    "name": "Dried shrimp",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "processed fish",
+    "image": "",
+    "description": "Dried shrimp are shrimp that have been dried for preservation and storage."
+  },
+  {
+    "name": "Dried lobster",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "processed fish",
+    "image": "",
+    "description": "Dried lobster are lobster that have been dried for preservation and storage."
+  },
+  {
+    "name": "Dried crab",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "processed fish",
+    "image": "",
+    "description": "Dried crab are crab that have been dried for preservation and storage."
+  },
+  {
+    "name": "Dried oyster",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "processed fish",
+    "image": "",
+    "description": "Dried oyster are oyster that have been dried for preservation and storage."
+  },
+  {
+    "name": "goldfish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "ornamental fish",
+    "image": "",
+    "description": "Goldfish are ornamental fish that are commonly kept in aquariums."
+  },
+  {
+    "name": "koi fish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "ornamental fish",
+    "image": "",
+    "description": "Koi fish are ornamental fish that are commonly kept in ponds and aquariums."
+  },
+  {
+    "name": "guppy",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "ornamental fish",
+    "image": "",
+    "description": "Guppies are small ornamental fish that are commonly kept in aquariums."
+  },
+  {
+    "name": "betta fish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "ornamental fish",
+    "image": "",
+    "description": "Betta fish are ornamental fish that are commonly kept in aquariums."
+  },
+  {
+    "name": "angelfish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "ornamental fish",
+    "image": "",
+    "description": "Angelfish are ornamental fish that are commonly kept in aquariums."
+  },
+  {
+    "name": "discus fish",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "ornamental fish",
+    "image": "",
+    "description": "Discus fish are ornamental fish that are commonly kept in aquariums."
+  },
+  {
+    "name": "fish meal",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fish by-products",
+    "image": "",
+    "description": "Fish meal is a protein-rich feed made from processed fish."
+  },
+  {
+    "name": "fish oil",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fish by-products",
+    "image": "",
+    "description": "Fish oil is a dietary supplement derived from fish liver."
+  },
+  {
+    "name": "shrimp paste",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fish by-products",
+    "image": "",
+    "description": "Shrimp paste is a condiment made from ground shrimp."
+  },
+  {
+    "name": "crab meat",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fish by-products",
+    "image": "",
+    "description": "Crab meat is the edible flesh of crabs."
+  },
+  {
+    "name": "oyster sauce",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fish by-products",
+    "image": "",
+    "description": "Oyster sauce is a condiment made from oysters."
+  },
+  {
+    "name": "fish sauce",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fish by-products",
+    "image": "",
+    "description": "Fish sauce is a condiment made from fermented fish."
+  },
+  {
+    "name": "shell",
+    "commonName": "",
+    "category": "Aquatic Products",
+    "subCategory": "fish by-products",
+    "image": "",
+    "description": "Shell is the hard outer covering of crustaceans."
+  }
+]

@@ -1,0 +1,49 @@
+# Review the paid service and persistent-disk price before creating this Blueprint.
+# Use a NEW staging database. Existing migrations run on approved deployment; no reset runs.
+services:
+  - type: web
+    name: abaro-staging-api
+    runtime: node
+    plan: "0.5c-512mb"
+    region: frankfurt
+    buildCommand: npm ci --include=dev
+    # The connection supplied below MUST identify the new staging database.
+    preDeployCommand: npx --no-install prisma db migrate --to @contract && npm run seed:catalogue -- --apply
+    startCommand: npm start
+    healthCheckPath: /api/ready
+    autoDeployTrigger: "off"
+    disk:
+      name: abaro-staging-files
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DEPLOYMENT_ENV
+        value: staging
+      - key: PAYMENT_MODE
+        value: disabled
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: MEDIA_STORAGE_DIR
+        value: /var/data/media
+      - key: VERIFICATION_STORAGE_DIR
+        value: /var/data/private-verification
+      - key: DATABASE_URL
+        fromDatabase:
+          name: abaro-staging-db
+          property: connectionString
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: VERIFICATION_ENCRYPTION_KEY
+        sync: false
+
+databases:
+  - name: abaro-staging-db
+    plan: "0.1c-256mb"
+    region: frankfurt
+    postgresMajorVersion: "17"
+    diskSizeGB: 1
+    ipAllowList: []

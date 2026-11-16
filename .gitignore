@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.certs/
+work/
+
+# Development camera media (keep on persistent storage in deployment).
+work/media/
+
+# Encrypted private identity evidence. The key belongs only in .env.
+work/private-verification/

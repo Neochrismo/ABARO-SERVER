@@ -1,0 +1,444 @@
+[
+  {
+    "id": "table.CatalogueProductVisit",
+    "label": "Create table \"CatalogueProductVisit\"",
+    "summary": "Creates table \"CatalogueProductVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CatalogueProductVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CatalogueProductVisit\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CatalogueProductVisit\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CatalogueProductVisit\"",
+        "sql": "CREATE TABLE \"public\".\"CatalogueProductVisit\" (\n  \"catalogueProductId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"sessionId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CatalogueProductVisit\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CatalogueProductVisit\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CatalogueViewSession",
+    "label": "Create table \"CatalogueViewSession\"",
+    "summary": "Creates table \"CatalogueViewSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CatalogueViewSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CatalogueViewSession\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueViewSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CatalogueViewSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CatalogueViewSession\"",
+        "sql": "CREATE TABLE \"public\".\"CatalogueViewSession\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CatalogueViewSession\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueViewSession\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CatalogueViewSession\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.CatalogueProductVisit.CatalogueProductVisit_sessionId_catalogueProductId_key",
+    "label": "Add unique constraint on \"CatalogueProductVisit\" (sessionId, catalogueProductId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CatalogueProductVisit_sessionId_catalogueProductId_key",
+        "table": "CatalogueProductVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogueProductVisit_sessionId_catalogueProductId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogueProductVisit_sessionId_catalogueProductId_key",
+          "public",
+          "\"public\".\"CatalogueProductVisit\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CatalogueProductVisit_sessionId_catalogueProductId_key\" on \"CatalogueProductVisit\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CatalogueProductVisit_sessionId_catalogueProductId_key\"",
+        "sql": "ALTER TABLE \"public\".\"CatalogueProductVisit\" ADD CONSTRAINT \"CatalogueProductVisit_sessionId_catalogueProductId_key\" UNIQUE (\"sessionId\", \"catalogueProductId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CatalogueProductVisit_sessionId_catalogueProductId_key\" exists on (sessionId, catalogueProductId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CatalogueProductVisit_sessionId_catalogueProductId_key",
+          "public",
+          "\"public\".\"CatalogueProductVisit\"",
+          "u",
+          "[\"sessionId\",\"catalogueProductId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogueProductVisit.CatalogueProductVisit_catalogueProductId_idx_7321a4f2",
+    "label": "Create index \"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\" on \"CatalogueProductVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CatalogueProductVisit_catalogueProductId_idx_7321a4f2",
+        "table": "CatalogueProductVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\"",
+        "sql": "CREATE INDEX \"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\" ON \"public\".\"CatalogueProductVisit\" (\"catalogueProductId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\" exists on \"CatalogueProductVisit\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit_catalogueProductId_idx_7321a4f2\"",
+          "i",
+          "I",
+          "\"public\".\"CatalogueProductVisit\"",
+          "btree",
+          "[\"catalogueProductId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogueProductVisit.CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f",
+    "label": "Create index \"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\" on \"CatalogueProductVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f",
+        "table": "CatalogueProductVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\"",
+        "sql": "CREATE INDEX \"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\" ON \"public\".\"CatalogueProductVisit\" (\"catalogueProductId\", \"sessionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\" exists on \"CatalogueProductVisit\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit_catalogueProductId_sessionId_idx_81d6528f\"",
+          "i",
+          "I",
+          "\"public\".\"CatalogueProductVisit\"",
+          "btree",
+          "[\"catalogueProductId\",\"sessionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogueProductVisit.CatalogueProductVisit_sessionId_idx_29f415d4",
+    "label": "Create index \"CatalogueProductVisit_sessionId_idx_29f415d4\" on \"CatalogueProductVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CatalogueProductVisit_sessionId_idx_29f415d4",
+        "table": "CatalogueProductVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogueProductVisit_sessionId_idx_29f415d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit_sessionId_idx_29f415d4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CatalogueProductVisit_sessionId_idx_29f415d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogueProductVisit_sessionId_idx_29f415d4\"",
+        "sql": "CREATE INDEX \"CatalogueProductVisit_sessionId_idx_29f415d4\" ON \"public\".\"CatalogueProductVisit\" (\"sessionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogueProductVisit_sessionId_idx_29f415d4\" exists on \"CatalogueProductVisit\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueProductVisit_sessionId_idx_29f415d4\"",
+          "i",
+          "I",
+          "\"public\".\"CatalogueProductVisit\"",
+          "btree",
+          "[\"sessionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogueViewSession.CatalogueViewSession_expiresAt_idx_6b6b8c10",
+    "label": "Create index \"CatalogueViewSession_expiresAt_idx_6b6b8c10\" on \"CatalogueViewSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CatalogueViewSession_expiresAt_idx_6b6b8c10",
+        "table": "CatalogueViewSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogueViewSession_expiresAt_idx_6b6b8c10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueViewSession_expiresAt_idx_6b6b8c10\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CatalogueViewSession_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogueViewSession_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"CatalogueViewSession_expiresAt_idx_6b6b8c10\" ON \"public\".\"CatalogueViewSession\" (\"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogueViewSession_expiresAt_idx_6b6b8c10\" exists on \"CatalogueViewSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CatalogueViewSession_expiresAt_idx_6b6b8c10\"",
+          "i",
+          "I",
+          "\"public\".\"CatalogueViewSession\"",
+          "btree",
+          "[\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CatalogueProductVisit.CatalogueProductVisit_sessionId_fkey",
+    "label": "Add foreign key \"CatalogueProductVisit_sessionId_fkey\" on \"CatalogueProductVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CatalogueProductVisit_sessionId_fkey",
+        "table": "CatalogueProductVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CatalogueProductVisit_sessionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogueProductVisit_sessionId_fkey",
+          "public",
+          "\"public\".\"CatalogueProductVisit\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CatalogueProductVisit_sessionId_fkey\" on \"CatalogueProductVisit\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CatalogueProductVisit_sessionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CatalogueProductVisit\"\nADD CONSTRAINT \"CatalogueProductVisit_sessionId_fkey\"\nFOREIGN KEY (\"sessionId\")\nREFERENCES \"public\".\"CatalogueViewSession\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CatalogueProductVisit_sessionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CatalogueProductVisit_sessionId_fkey",
+          "public",
+          "\"public\".\"CatalogueProductVisit\"",
+          "f",
+          "[\"sessionId\"]",
+          "\"public\".\"CatalogueViewSession\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CatalogueProductVisit.CatalogueProductVisit_catalogueProductId_fkey",
+    "label": "Add foreign key \"CatalogueProductVisit_catalogueProductId_fkey\" on \"CatalogueProductVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CatalogueProductVisit_catalogueProductId_fkey",
+        "table": "CatalogueProductVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CatalogueProductVisit_catalogueProductId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogueProductVisit_catalogueProductId_fkey",
+          "public",
+          "\"public\".\"CatalogueProductVisit\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CatalogueProductVisit_catalogueProductId_fkey\" on \"CatalogueProductVisit\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CatalogueProductVisit_catalogueProductId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CatalogueProductVisit\"\nADD CONSTRAINT \"CatalogueProductVisit_catalogueProductId_fkey\"\nFOREIGN KEY (\"catalogueProductId\")\nREFERENCES \"public\".\"CatalogueProduct\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CatalogueProductVisit_catalogueProductId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CatalogueProductVisit_catalogueProductId_fkey",
+          "public",
+          "\"public\".\"CatalogueProductVisit\"",
+          "f",
+          "[\"catalogueProductId\"]",
+          "\"public\".\"CatalogueProduct\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

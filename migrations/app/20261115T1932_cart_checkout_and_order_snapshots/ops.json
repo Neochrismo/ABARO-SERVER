@@ -1,0 +1,904 @@
+[
+  {
+    "id": "table.CheckoutQuote",
+    "label": "Create table \"CheckoutQuote\"",
+    "summary": "Creates table \"CheckoutQuote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CheckoutQuote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CheckoutQuote\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CheckoutQuote\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CheckoutQuote\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CheckoutQuote\"",
+        "sql": "CREATE TABLE \"public\".\"CheckoutQuote\" (\n  \"buyerId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"currency\" text NOT NULL,\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"fingerprint\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"payload\" text NOT NULL,\n  \"subtotal\" numeric(12,2) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CheckoutQuote\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CheckoutQuote\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CheckoutQuote\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Order.cancellationReason",
+    "label": "Add column \"cancellationReason\" to \"Order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancellationReason",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancellationReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "cancellationReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancellationReason\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancellationReason\"",
+        "sql": "ALTER TABLE \"public\".\"Order\" ADD COLUMN \"cancellationReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancellationReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "cancellationReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancellationReason\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"cancellationReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "cancellationReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Order.checkoutFingerprint",
+    "label": "Add column \"checkoutFingerprint\" to \"Order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "checkoutFingerprint",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"checkoutFingerprint\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "checkoutFingerprint"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"checkoutFingerprint\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"checkoutFingerprint\"",
+        "sql": "ALTER TABLE \"public\".\"Order\" ADD COLUMN \"checkoutFingerprint\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"checkoutFingerprint\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "checkoutFingerprint"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"checkoutFingerprint\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"checkoutFingerprint\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "checkoutFingerprint",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Order.checkoutQuoteId",
+    "label": "Add column \"checkoutQuoteId\" to \"Order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "checkoutQuoteId",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"checkoutQuoteId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "checkoutQuoteId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"checkoutQuoteId\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"checkoutQuoteId\"",
+        "sql": "ALTER TABLE \"public\".\"Order\" ADD COLUMN \"checkoutQuoteId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"checkoutQuoteId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "checkoutQuoteId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"checkoutQuoteId\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"checkoutQuoteId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "checkoutQuoteId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Order.paymentStatus",
+    "label": "Add column \"paymentStatus\" to \"Order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentStatus",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentStatus\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "paymentStatus"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"paymentStatus\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentStatus\"",
+        "sql": "ALTER TABLE \"public\".\"Order\" ADD COLUMN \"paymentStatus\" text DEFAULT 'UNPAID' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "paymentStatus"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"paymentStatus\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"paymentStatus\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "paymentStatus",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"paymentStatus\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "paymentStatus",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Order.reservationExpiresAt",
+    "label": "Add column \"reservationExpiresAt\" to \"Order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reservationExpiresAt",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reservationExpiresAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "reservationExpiresAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reservationExpiresAt\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reservationExpiresAt\"",
+        "sql": "ALTER TABLE \"public\".\"Order\" ADD COLUMN \"reservationExpiresAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reservationExpiresAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "reservationExpiresAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reservationExpiresAt\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"reservationExpiresAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Order",
+          "reservationExpiresAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.OrderItem.gradeSnapshot",
+    "label": "Add column \"gradeSnapshot\" to \"OrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "gradeSnapshot",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"gradeSnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "gradeSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"gradeSnapshot\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"gradeSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItem\" ADD COLUMN \"gradeSnapshot\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"gradeSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "gradeSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"gradeSnapshot\" on \"OrderItem\""
+        }
+      },
+      {
+        "description": "verify column \"gradeSnapshot\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "gradeSnapshot",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.OrderItem.unitLabel",
+    "label": "Add column \"unitLabel\" to \"OrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "unitLabel",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unitLabel\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "unitLabel"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unitLabel\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"unitLabel\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItem\" ADD COLUMN \"unitLabel\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unitLabel\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "unitLabel"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unitLabel\" on \"OrderItem\""
+        }
+      },
+      {
+        "description": "verify column \"unitLabel\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "unitLabel",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerOrder.fulfilmentNote",
+    "label": "Add column \"fulfilmentNote\" to \"SellerOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fulfilmentNote",
+        "table": "SellerOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fulfilmentNote\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "fulfilmentNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fulfilmentNote\" on \"SellerOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fulfilmentNote\"",
+        "sql": "ALTER TABLE \"public\".\"SellerOrder\" ADD COLUMN \"fulfilmentNote\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fulfilmentNote\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "fulfilmentNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fulfilmentNote\" on \"SellerOrder\""
+        }
+      },
+      {
+        "description": "verify column \"fulfilmentNote\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "fulfilmentNote",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerOrder.sellerNameSnapshot",
+    "label": "Add column \"sellerNameSnapshot\" to \"SellerOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sellerNameSnapshot",
+        "table": "SellerOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sellerNameSnapshot\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "sellerNameSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sellerNameSnapshot\" on \"SellerOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sellerNameSnapshot\"",
+        "sql": "ALTER TABLE \"public\".\"SellerOrder\" ADD COLUMN \"sellerNameSnapshot\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sellerNameSnapshot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "sellerNameSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sellerNameSnapshot\" on \"SellerOrder\""
+        }
+      },
+      {
+        "description": "verify column \"sellerNameSnapshot\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "sellerNameSnapshot",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerOrder.trackingReference",
+    "label": "Add column \"trackingReference\" to \"SellerOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "trackingReference",
+        "table": "SellerOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"trackingReference\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "trackingReference"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"trackingReference\" on \"SellerOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"trackingReference\"",
+        "sql": "ALTER TABLE \"public\".\"SellerOrder\" ADD COLUMN \"trackingReference\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"trackingReference\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "trackingReference"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"trackingReference\" on \"SellerOrder\""
+        }
+      },
+      {
+        "description": "verify column \"trackingReference\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerOrder",
+          "trackingReference",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Order.Order_paymentStatus_check_f9cb99b0",
+    "label": "Add check constraint \"Order_paymentStatus_check_f9cb99b0\" on \"Order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Order_paymentStatus_check_f9cb99b0",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Order_paymentStatus_check_f9cb99b0\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Order_paymentStatus_check_f9cb99b0",
+          "public",
+          "\"public\".\"Order\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Order_paymentStatus_check_f9cb99b0\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Order_paymentStatus_check_f9cb99b0\"",
+        "sql": "ALTER TABLE \"public\".\"Order\" ADD CONSTRAINT \"Order_paymentStatus_check_f9cb99b0\" CHECK (\"paymentStatus\" IN ('UNPAID', 'PAID'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Order_paymentStatus_check_f9cb99b0\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Order_paymentStatus_check_f9cb99b0",
+          "public",
+          "\"public\".\"Order\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Order.Order_checkoutQuoteId_key",
+    "label": "Add unique constraint on \"Order\" (checkoutQuoteId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Order_checkoutQuoteId_key",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Order_checkoutQuoteId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Order_checkoutQuoteId_key",
+          "public",
+          "\"public\".\"Order\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Order_checkoutQuoteId_key\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Order_checkoutQuoteId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Order\" ADD CONSTRAINT \"Order_checkoutQuoteId_key\" UNIQUE (\"checkoutQuoteId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Order_checkoutQuoteId_key\" exists on (checkoutQuoteId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Order_checkoutQuoteId_key",
+          "public",
+          "\"public\".\"Order\"",
+          "u",
+          "[\"checkoutQuoteId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CheckoutQuote.CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11",
+    "label": "Create index \"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\" on \"CheckoutQuote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11",
+        "table": "CheckoutQuote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\"",
+        "sql": "CREATE INDEX \"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\" ON \"public\".\"CheckoutQuote\" (\"buyerId\", \"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\" exists on \"CheckoutQuote\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CheckoutQuote_buyerId_expiresAt_idx_1cd6ed11\"",
+          "i",
+          "I",
+          "\"public\".\"CheckoutQuote\"",
+          "btree",
+          "[\"buyerId\",\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CheckoutQuote.CheckoutQuote_buyerId_idx_80be0de9",
+    "label": "Create index \"CheckoutQuote_buyerId_idx_80be0de9\" on \"CheckoutQuote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CheckoutQuote_buyerId_idx_80be0de9",
+        "table": "CheckoutQuote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CheckoutQuote_buyerId_idx_80be0de9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CheckoutQuote_buyerId_idx_80be0de9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CheckoutQuote_buyerId_idx_80be0de9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CheckoutQuote_buyerId_idx_80be0de9\"",
+        "sql": "CREATE INDEX \"CheckoutQuote_buyerId_idx_80be0de9\" ON \"public\".\"CheckoutQuote\" (\"buyerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CheckoutQuote_buyerId_idx_80be0de9\" exists on \"CheckoutQuote\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CheckoutQuote_buyerId_idx_80be0de9\"",
+          "i",
+          "I",
+          "\"public\".\"CheckoutQuote\"",
+          "btree",
+          "[\"buyerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CheckoutQuote.CheckoutQuote_buyerId_fkey",
+    "label": "Add foreign key \"CheckoutQuote_buyerId_fkey\" on \"CheckoutQuote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CheckoutQuote_buyerId_fkey",
+        "table": "CheckoutQuote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CheckoutQuote_buyerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CheckoutQuote_buyerId_fkey",
+          "public",
+          "\"public\".\"CheckoutQuote\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CheckoutQuote_buyerId_fkey\" on \"CheckoutQuote\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CheckoutQuote_buyerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CheckoutQuote\"\nADD CONSTRAINT \"CheckoutQuote_buyerId_fkey\"\nFOREIGN KEY (\"buyerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CheckoutQuote_buyerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CheckoutQuote_buyerId_fkey",
+          "public",
+          "\"public\".\"CheckoutQuote\"",
+          "f",
+          "[\"buyerId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

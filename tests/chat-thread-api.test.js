@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{randomUUID,randomBytes,createHash}from'node:crypto';import request from 'supertest';import{createApp}from'../src/app.js';import{db}from'../src/prisma/db.js';
+test('one buyer–seller chat preserves product context, stable history cursors and participant privacy',async()=>{
+ const users=[],products=[],conversations=[],origin=(process.env.FRONTEND_ORIGINS||'http://localhost:5173').split(',')[0].trim(),app=createApp();
+ async function account(){const user=await db.orm.public.User.create({name:'Synthetic chat reviewer',email:'chat-review-'+randomUUID()+'@example.invalid',passwordHash:'not-a-login-hash'});users.push(user.id);const token=randomBytes(32).toString('hex');await db.orm.public.RefreshToken.create({userId:user.id,tokenHash:createHash('sha256').update(token).digest('hex'),expiresAt:new Date(Date.now()+600000)});return{...user,cookie:'nostra_session='+token};}
+ const call=(user,method,path)=>request(app)[method]('/api/messages'+path).set('Origin',origin).set('Cookie',user.cookie);
+ try{
+  const buyer=await account(),seller=await account(),outsider=await account();await db.orm.public.SellerProfile.create({sellerId:seller.id,kind:'INDIVIDUAL',displayName:'Synthetic chat farm',slug:'chat-review-'+randomUUID(),description:'Temporary chat regression fixture.',country:'NG',state:'Oyo',lga:'Ibadan',verificationStatus:'VERIFIED',dashboardEnabled:true});
+  const catalogue=await db.orm.public.CatalogueProduct.first();assert(catalogue,'Seeded catalogue is required');
+  for(const title of ['Synthetic maize','Synthetic rice']){const product=await db.orm.public.Product.create({sellerId:seller.id,catalogueProductId:catalogue.id,subcategoryId:catalogue.subcategoryId,title,slug:'chat-review-'+randomUUID(),description:'Temporary chat fixture.',price:'100',currency:'NGN',unit:'KG',stockQuantity:'10',reservedQuantity:'0',minOrderQuantity:'1',images:[],originCountry:'NG',status:'ACTIVE',reviewStatus:'APPROVED',mediaReady:true});products.push(product.id);const result=await call(buyer,'post','/conversations').send({productId:product.id}).expect(201);conversations.push(result.body.data.id);}
+  const first=(await call(buyer,'post','/conversations/'+conversations[0]+'/messages').send({clientId:randomUUID(),body:'Question about maize'}).expect(201)).body.data;
+  const second=(await call(seller,'post','/conversations/'+conversations[1]+'/messages').send({clientId:randomUUID(),body:'Reply about rice'}).expect(201)).body.data;
+  const result=(await call(buyer,'get','/conversations/'+conversations[0]+'/messages').expect(200)).body;assert.deepEqual(result.data.map(row=>row.id),[first.id,second.id]);assert.deepEqual(result.data.map(row=>row.conversation.product.title),['Synthetic maize','Synthetic rice']);
+  const inbox=(await call(buyer,'get','/conversations').expect(200)).body;assert.equal(inbox.data.length,1);assert.equal(inbox.pagination.total,1);
+  const before=(await call(buyer,'get','/conversations/'+conversations[1]+'/messages?before='+second.id).expect(200)).body;assert.deepEqual(before.data.map(row=>row.id),[first.id]);
+  const after=(await call(buyer,'get','/conversations/'+conversations[0]+'/messages?after='+first.id).expect(200)).body;assert.deepEqual(after.data.map(row=>row.id),[second.id]);
+  await call(outsider,'get','/conversations/'+conversations[0]+'/messages').expect(404);await call(outsider,'post','/conversations/'+conversations[0]+'/messages').send({clientId:randomUUID(),body:'Not my chat'}).expect(404);
+  await call(buyer,'post','/conversations/'+conversations[0]+'/read').send({}).expect(200);assert((await db.orm.public.Message.where({id:second.id}).first()).readAt);
+ }finally{
+  await db.transaction(async tx=>{for(const id of users)await tx.orm.public.Notification.where({userId:id}).deleteAll();for(const id of conversations)await tx.orm.public.Conversation.where({id}).delete();for(const id of products)await tx.orm.public.Product.where({id}).delete();for(const id of users){await tx.orm.public.SellerProfile.where({sellerId:id}).deleteAll();await tx.orm.public.RefreshToken.where({userId:id}).deleteAll();await tx.orm.public.UserRole.where({userId:id}).deleteAll();await tx.orm.public.User.where({id}).delete();}});await db.close();
+ }
+});
