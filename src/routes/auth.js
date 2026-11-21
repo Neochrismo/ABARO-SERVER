@@ -1,3 +1,6 @@
+import { normalizePhoneInput } from "../lib/phone-number.js";
+import { verifyEmailChallenge } from "../lib/email-verification.js";
+import { loginBotOptions, verifyLoginBot } from "../lib/login-bot-check.js";
 import {
   findSession,
   requireOrigin,
@@ -5,7 +8,7 @@ import {
   isUniqueError,
 } from "../middleware/session.js";
 
-import { issueVerification, tokenHash, queueEmail } from "../lib/email.js";
+import { issueVerification } from "../lib/email.js";
 
 import { hashPassword, verifyPassword } from "../lib/passwords.js";
 
@@ -31,13 +34,16 @@ const registerInput = z
 
     password,
 
-    phone: z
-      .string()
-      .regex(
-        /^\+[1-9][0-9]{7,14}$/,
-        "Use international format, for example +2348012345678.",
-      )
-      .optional(),
+    phone: z.preprocess(
+      normalizePhoneInput,
+      z
+        .string()
+        .regex(
+          /^\+[1-9][0-9]{7,14}$/,
+          "Include the country code, for example +2348012345678.",
+        )
+        .optional(),
+    ),
 
     termsAgreed: z.literal(true),
 
@@ -50,16 +56,24 @@ const loginInput = z
     email,
     password: z.string().min(1).max(128),
     rememberMe: z.boolean().default(false),
+    humanConfirmed: z.boolean().optional(),
+    botToken: z.string().max(2048).optional(),
   })
   .strict();
 
 const resendInput = z.object({ email }).strict();
 
-const verificationInput = z
-  .object({
-    token: z.string().regex(/^[a-f0-9]{64}$/i),
-  })
-  .strict();
+const verificationInput = z.union([
+  z.object({ token: z.string().regex(/^[a-f0-9]{64}$/i) }).strict(),
+  z
+    .object({
+      email,
+      code: z
+        .string()
+        .regex(/^\d{6}$/, "Enter the six-digit verification code."),
+    })
+    .strict(),
+]);
 
 // ==================================================
 // HELPERS
@@ -142,6 +156,9 @@ export function authRouter({ db, origins }) {
   const router = Router();
 
   router.use(requireOrigin(origins));
+  router.get("/login-options", (_req, res) => {
+    res.set("Cache-Control", "no-store").json({ data: loginBotOptions() });
+  });
 
   // ----------------------------------------------
   // EMAIL SERVICE STATUS
@@ -321,6 +338,7 @@ export function authRouter({ db, origins }) {
 
   router.post("/login", limiter, accountLimiter, async (req, res) => {
     const input = loginInput.parse(req.body);
+    await verifyLoginBot(input);
 
     const user = await db.orm.public.User.where({
       email: input.email,
@@ -462,86 +480,19 @@ export function authRouter({ db, origins }) {
   // ----------------------------------------------
 
   router.post("/verify-email", limiter, async (req, res) => {
-    const { token } = verificationInput.parse(req.body);
-
-    const verified = await db.transaction(async (tx) => {
-      const initial = await tx.orm.public.EmailVerification.where({
-        tokenHash: tokenHash(token.toLowerCase()),
-      }).first();
-
-      if (!initial) {
-        return false;
-      }
-
-      // Lock user first, matching the lock
-      // order in issueVerification().
-      const user = await tx.orm.public.User.where({
-        id: initial.userId,
-      })
-        .forNoKeyUpdate()
-        .first();
-
-      if (!user || !user.isActive || user.emailVerifiedAt) {
-        return false;
-      }
-
-      const row = await tx.orm.public.EmailVerification.where({
-        id: initial.id,
-      })
-        .forNoKeyUpdate()
-        .first();
-
-      if (
-        !row ||
-        row.usedAt ||
-        new Date(row.expiresAt) <= new Date() ||
-        user.email !== row.email ||
-        row.userId !== user.id
-      ) {
-        return false;
-      }
-
-      const now = new Date();
-
-      await tx.orm.public.EmailVerification.where({
-        id: row.id,
-      }).update({
-        usedAt: now,
-      });
-
-      await tx.orm.public.User.where({
-        id: user.id,
-      }).update({
-        emailVerifiedAt: now,
-      });
-
-      await queueEmail(tx, {
-        userId: user.id,
-        eventKey: `verified:${row.id}`,
-        kind: "UPDATE",
-        payload: {
-          title: "Email verified — welcome to ABAROVIA",
-          href: "/dashboard",
-          detail:
-            "Your email address is verified. You can now sign in. Seller and logistics access still require their separate reviews.",
-        },
-      });
-
-      return true;
-    });
-
-    if (!verified) {
+    const input = verificationInput.parse(req.body);
+    const result = await verifyEmailChallenge(db, input);
+    if (!result.ok)
       return fail(
         res,
-        400,
-        "INVALID_VERIFICATION",
-        "This verification link is invalid, expired or already used. Request a new link.",
+        result.code === "CODE_ATTEMPTS_EXCEEDED" ? 429 : 400,
+        result.code,
+        result.message,
       );
-    }
-
     res.json({
       data: {
         message: "Email verified. You can now sign in.",
+        email: result.email,
       },
     });
   });

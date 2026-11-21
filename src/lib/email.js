@@ -92,6 +92,40 @@ export function verificationToken(id, env = process.env) {
     .digest("hex");
 }
 
+export function verificationCode(id, env = process.env) {
+  const digest = createHmac(
+    "sha256",
+    Buffer.from(verificationToken(id, env), "hex"),
+  )
+    .update("abarovia-email-display-code-v1")
+    .digest();
+  return String(digest.readUInt32BE(0) % 1000000).padStart(6, "0");
+}
+
+export function verificationCodeHash(id, code, env = process.env) {
+  return createHmac("sha256", Buffer.from(verificationToken(id, env), "hex"))
+    .update(`abarovia-email-code-hash-v1:${code}`)
+    .digest("hex");
+}
+
+async function ensureEmailOtp(tx, record, env = process.env) {
+  if (await tx.orm.public.OtpCode.where({ id: record.id }).first()) return;
+  await tx.orm.public.OtpCode.create({
+    id: record.id,
+    userId: record.userId,
+    channel: "EMAIL",
+    purpose: "VERIFY_EMAIL",
+    destination: record.email,
+    codeHash: verificationCodeHash(
+      record.id,
+      verificationCode(record.id, env),
+      env,
+    ),
+    expiresAt: record.expiresAt,
+    maxAttempts: 5,
+  });
+}
+
 // ==================================================
 // TRUSTED WEBSITE ORIGIN
 // ==================================================
@@ -210,13 +244,26 @@ export async function issueVerification(tx, user) {
     });
   }
 
-  await tx.orm.public.EmailVerification.create({
+  const oldCodes = await tx.orm.public.OtpCode.where({
+    userId: currentUser.id,
+    channel: "EMAIL",
+    purpose: "VERIFY_EMAIL",
+  })
+    .where((code) => code.consumedAt.isNull())
+    .all();
+  for (const code of oldCodes)
+    await tx.orm.public.OtpCode.where({ id: code.id }).update({
+      consumedAt: now,
+    });
+
+  const record = await tx.orm.public.EmailVerification.create({
     id,
     userId: currentUser.id,
     email: currentUser.email,
     tokenHash: tokenHash(token),
     expiresAt: new Date(now.getTime() + VERIFICATION_EXPIRY_MS),
   });
+  await ensureEmailOtp(tx, record);
 
   await queueEmail(tx, {
     userId: currentUser.id,
@@ -234,7 +281,7 @@ export async function issueVerification(tx, user) {
 // EMAIL CONTENT
 // ==================================================
 
-export function emailContent(row, { origin, token } = {}) {
+export function emailContent(row, { origin, token, code } = {}) {
   const payload = parsePayload(row.payload);
 
   if (!payload) {
@@ -246,21 +293,26 @@ export function emailContent(row, { origin, token } = {}) {
       throw new Error("Invalid verification token.");
     }
 
+    if (!/^\d{6}$/.test(code || ""))
+      throw new Error("Invalid verification code.");
+    const verificationUrl = `${origin}/verify-email/#token=${token}`;
+
     return {
       subject: "Verify your ABAROVIA email",
       text: [
         "Welcome to ABAROVIA!",
         "",
-        "Confirm your email address to activate your account.",
+        `Your verification code is: ${code}`,
         "",
-        "This verification link expires in 30 minutes and can only be used once.",
+        "Enter this code on the ABAROVIA email verification page. It expires in 30 minutes and can only be used once.",
         "",
-        `${origin}/verify-email#token=${token}`,
+        "If your email app displays the Verify email button, you can use it instead of entering the code.",
         "",
         "If you did not create an ABAROVIA account, you can safely ignore this email.",
         "",
         "ABAROVIA Team",
       ].join("\n"),
+      html: `<div style="font-family:Arial,sans-serif;color:#183329;max-width:560px;margin:auto;padding:28px"><h1 style="color:#065f46">Verify your ABAROVIA email</h1><p>Enter this verification code on the website:</p><p style="font-size:34px;font-weight:bold;letter-spacing:8px;background:#ecfdf5;padding:18px;text-align:center">${code}</p><p>Or use this button to verify automatically:</p><p style="margin:28px 0"><a href="${verificationUrl}" style="background:#065f46;color:#fff;padding:15px 24px;text-decoration:none;border-radius:8px;display:inline-block;font-weight:bold">Verify email</a></p><p>The code and button expire in 30 minutes. After verification, sign in with your email and password.</p><p>If you did not create an ABAROVIA account, ignore this email.</p><p>ABAROVIA Team</p></div>`,
     };
   }
 
@@ -452,6 +504,7 @@ export async function processEmails(
       }
 
       let token;
+      let code;
 
       // ------------------------------------------
       // VERIFY EMAIL
@@ -488,6 +541,8 @@ export async function processEmails(
         }
 
         token = verificationToken(record.id, env);
+        await ensureEmailOtp(tx, record, env);
+        code = verificationCode(record.id, env);
       } else if (row.kind === "UPDATE") {
         if (!user.emailVerifiedAt) {
           await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
@@ -561,6 +616,7 @@ export async function processEmails(
         content = emailContent(row, {
           origin,
           token,
+          code,
         });
       } catch {
         await tx.orm.public.EmailOutbox.where({ id: row.id }).update({

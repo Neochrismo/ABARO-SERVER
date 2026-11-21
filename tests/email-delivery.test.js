@@ -1,3 +1,4 @@
+import { isolatedEmailDatabase } from "./email-test-isolation.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID, createHash } from "node:crypto";
@@ -7,6 +8,7 @@ import { createApp } from "../src/app.js";
 import {
   issueVerification,
   verificationToken,
+  verificationCode,
   processEmails,
   emailContent,
   emailOrigin,
@@ -52,7 +54,8 @@ test("verification expiry, old sessions, resend privacy and durable email retrie
   const origin = (process.env.FRONTEND_ORIGINS || "http://localhost:5173")
     .split(",")[0]
     .trim();
-  const app = createApp(),
+  const testDb = isolatedEmailDatabase(db);
+  const app = createApp({ db: testDb }),
     email = "email-security-" + randomUUID() + "@example.invalid";
   let user;
   const post = (path) =>
@@ -61,6 +64,7 @@ test("verification expiry, old sessions, resend privacy and durable email retrie
       .set("Origin", origin);
   const env = {
     ...process.env,
+    EMAIL_DELIVERY_START_AT: undefined,
     EMAIL_SITE_URL: "https://abaro.example",
     EMAIL_FROM: "ABAROVIA <notifications@abaro.example>",
   };
@@ -80,7 +84,7 @@ test("verification expiry, old sessions, resend privacy and durable email retrie
       .get("/api/notifications")
       .set("Cookie", "nostra_session=" + token)
       .expect(403);
-    await db.transaction((tx) => issueVerification(tx, user));
+    await testDb.transaction((tx) => issueVerification(tx, user));
     const initial = await db.orm.public.EmailVerification.where({
       userId: user.id,
     }).first();
@@ -113,8 +117,10 @@ test("verification expiry, old sessions, resend privacy and durable email retrie
     assert.equal(sent[0].key, message.id);
     assert.deepEqual(sent[0].body.to, [email]);
     assert(
-      sent[0].body.text.includes("#token=" + verificationToken(initial.id)),
+      sent[0].body.html.includes("#token=" + verificationToken(initial.id)),
     );
+    assert(sent[0].body.text.includes(verificationCode(initial.id)));
+    assert(!sent[0].body.text.includes("#token="));
     assert.equal(
       (await db.orm.public.EmailOutbox.where({ id: message.id }).first())
         .payload,
