@@ -35,7 +35,7 @@ export async function notify(
             title,
             href,
             emailCategory: orderId || type.startsWith('ORDER_') || type === 'DELIVERY_ASSIGNED' ? 'ORDER' : 'ACCOUNT',
-            detail: 'Sign in to ABARO to view this update. For your privacy, message content, addresses and identity documents are not included in this email.',
+            detail: 'Sign in to ABAROVIA to view this update. For your privacy, message content, addresses and identity documents are not included in this email.',
             ...(requiresPayment && orderId
                 ? { orderId }
                 : {})

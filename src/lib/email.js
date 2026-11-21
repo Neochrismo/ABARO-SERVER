@@ -1,9 +1,4 @@
-
-import {
-  createHash,
-  createHmac,
-  randomUUID,
-} from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 
 import { ShopError } from "./shop-settings.js";
 import { emailIdentity, validateEmailIdentities } from "./email-identities.js";
@@ -23,10 +18,7 @@ const RETRY_MAX_MS = 60 * 60 * 1000;
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
-const EMAIL_KINDS = new Set([
-  "VERIFY",
-  "UPDATE",
-]);
+const EMAIL_KINDS = new Set(["VERIFY", "UPDATE"]);
 
 const fail = (code, message, status = 409) => {
   throw new ShopError(code, message, status);
@@ -34,9 +26,7 @@ const fail = (code, message, status = 409) => {
 
 const validUuid = (value) =>
   typeof value === "string" &&
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-    value
-  );
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
 const safeText = (value, fallback, maxLength) =>
   String(value ?? fallback)
@@ -48,11 +38,7 @@ function parsePayload(value) {
   try {
     const parsed = JSON.parse(value);
 
-    if (
-      !parsed ||
-      typeof parsed !== "object" ||
-      Array.isArray(parsed)
-    ) {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return null;
     }
 
@@ -63,11 +49,7 @@ function parsePayload(value) {
 }
 
 function retryDelay(attempts) {
-  return Math.min(
-    RETRY_MAX_MS,
-    RETRY_BASE_MS *
-      2 ** Math.min(attempts, 7)
-  );
+  return Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** Math.min(attempts, 7));
 }
 
 function safeHref(value) {
@@ -88,37 +70,25 @@ function safeHref(value) {
 // ==================================================
 
 export const tokenHash = (value) =>
-  createHash("sha256")
-    .update(value)
-    .digest("hex");
+  createHash("sha256").update(value).digest("hex");
 
 // ==================================================
 // VERIFICATION TOKEN
 // ==================================================
 
-export function verificationToken(
-  id,
-  env = process.env
-) {
-  const key =
-    env.EMAIL_TOKEN_KEY ||
-    env.VERIFICATION_ENCRYPTION_KEY;
+export function verificationToken(id, env = process.env) {
+  const key = env.EMAIL_TOKEN_KEY || env.VERIFICATION_ENCRYPTION_KEY;
 
   if (!/^[a-f0-9]{64}$/i.test(key || "")) {
     fail(
       "EMAIL_SETUP_REQUIRED",
       "Email verification is not configured yet. Please contact support.",
-      503
+      503,
     );
   }
 
-  return createHmac(
-    "sha256",
-    Buffer.from(key, "hex")
-  )
-    .update(
-      `abaro-email-verification-v1:${id}`
-    )
+  return createHmac("sha256", Buffer.from(key, "hex"))
+    .update(`abaro-email-verification-v1:${id}`)
     .digest("hex");
 }
 
@@ -126,9 +96,7 @@ export function verificationToken(
 // TRUSTED WEBSITE ORIGIN
 // ==================================================
 
-export function emailOrigin(
-  env = process.env
-) {
+export function emailOrigin(env = process.env) {
   const value = env.EMAIL_SITE_URL;
 
   let url;
@@ -136,17 +104,13 @@ export function emailOrigin(
   try {
     url = new URL(value);
   } catch {
-    throw new Error(
-      "Set EMAIL_SITE_URL to the website origin."
-    );
+    throw new Error("Set EMAIL_SITE_URL to the website origin.");
   }
 
   const localHttp =
     env.NODE_ENV !== "production" &&
     url.protocol === "http:" &&
-    ["localhost", "127.0.0.1"].includes(
-      url.hostname
-    );
+    ["localhost", "127.0.0.1"].includes(url.hostname);
 
   if (
     (url.protocol !== "https:" && !localHttp) ||
@@ -157,7 +121,7 @@ export function emailOrigin(
     url.hash
   ) {
     throw new Error(
-      "EMAIL_SITE_URL must be a trusted website origin using HTTPS."
+      "EMAIL_SITE_URL must be a trusted website origin using HTTPS.",
     );
   }
 
@@ -168,52 +132,25 @@ export function emailOrigin(
 // QUEUE EMAIL
 // ==================================================
 
-export async function queueEmail(
-  tx,
-  {
-    userId,
-    eventKey,
-    kind,
-    payload = {},
-  }
-) {
+export async function queueEmail(tx, { userId, eventKey, kind, payload = {} }) {
   if (!userId || !eventKey) {
     fail(
       "INVALID_EMAIL_EVENT",
       "Email event is missing required information.",
-      400
+      400,
     );
   }
 
-  if (
-    typeof eventKey !== "string" ||
-    eventKey.length > 200
-  ) {
-    fail(
-      "INVALID_EMAIL_EVENT",
-      "Invalid email event key.",
-      400
-    );
+  if (typeof eventKey !== "string" || eventKey.length > 200) {
+    fail("INVALID_EMAIL_EVENT", "Invalid email event key.", 400);
   }
 
   if (!EMAIL_KINDS.has(kind)) {
-    fail(
-      "INVALID_EMAIL_KIND",
-      "Unsupported email type.",
-      400
-    );
+    fail("INVALID_EMAIL_KIND", "Unsupported email type.", 400);
   }
 
-  if (
-    !payload ||
-    typeof payload !== "object" ||
-    Array.isArray(payload)
-  ) {
-    fail(
-      "INVALID_EMAIL_PAYLOAD",
-      "Invalid email payload.",
-      400
-    );
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    fail("INVALID_EMAIL_PAYLOAD", "Invalid email payload.", 400);
   }
 
   return tx.orm.public.EmailOutbox.create({
@@ -228,44 +165,29 @@ export async function queueEmail(
 // ISSUE EMAIL VERIFICATION
 // ==================================================
 
-export async function issueVerification(
-  tx,
-  user
-) {
+export async function issueVerification(tx, user) {
   const now = new Date();
 
-  const currentUser =
-    await tx.orm.public.User
-      .where({ id: user.id })
-      .forNoKeyUpdate()
-      .first();
+  const currentUser = await tx.orm.public.User.where({ id: user.id })
+    .forNoKeyUpdate()
+    .first();
 
-  if (
-    !currentUser ||
-    !currentUser.isActive
-  ) {
-    fail(
-      "ACCOUNT_UNAVAILABLE",
-      "Account is unavailable.",
-      403
-    );
+  if (!currentUser || !currentUser.isActive) {
+    fail("ACCOUNT_UNAVAILABLE", "Account is unavailable.", 403);
   }
 
   if (currentUser.emailVerifiedAt) {
     return false;
   }
 
-  const last =
-    await tx.orm.public.EmailVerification
-      .where({ userId: user.id })
-      .orderBy((v) => v.createdAt.desc())
-      .first();
+  const last = await tx.orm.public.EmailVerification.where({ userId: user.id })
+    .orderBy((v) => v.createdAt.desc())
+    .first();
 
   if (
     last &&
     new Date(last.createdAt).getTime() >
-      now.getTime() -
-        VERIFICATION_COOLDOWN_MS
+      now.getTime() - VERIFICATION_COOLDOWN_MS
   ) {
     return false;
   }
@@ -276,18 +198,16 @@ export async function issueVerification(
   // previously issued tokens.
   const token = verificationToken(id);
 
-  const unused =
-    await tx.orm.public.EmailVerification
-      .where({ userId: user.id })
-      .where((v) => v.usedAt.isNull())
-      .all();
+  const unused = await tx.orm.public.EmailVerification.where({
+    userId: user.id,
+  })
+    .where((v) => v.usedAt.isNull())
+    .all();
 
   for (const record of unused) {
-    await tx.orm.public.EmailVerification
-      .where({ id: record.id })
-      .update({
-        usedAt: now,
-      });
+    await tx.orm.public.EmailVerification.where({ id: record.id }).update({
+      usedAt: now,
+    });
   }
 
   await tx.orm.public.EmailVerification.create({
@@ -295,10 +215,7 @@ export async function issueVerification(
     userId: currentUser.id,
     email: currentUser.email,
     tokenHash: tokenHash(token),
-    expiresAt: new Date(
-      now.getTime() +
-        VERIFICATION_EXPIRY_MS
-    ),
+    expiresAt: new Date(now.getTime() + VERIFICATION_EXPIRY_MS),
   });
 
   await queueEmail(tx, {
@@ -317,32 +234,22 @@ export async function issueVerification(
 // EMAIL CONTENT
 // ==================================================
 
-export function emailContent(
-  row,
-  { origin, token } = {}
-) {
+export function emailContent(row, { origin, token } = {}) {
   const payload = parsePayload(row.payload);
 
   if (!payload) {
-    throw new Error(
-      "Invalid email payload."
-    );
+    throw new Error("Invalid email payload.");
   }
 
   if (row.kind === "VERIFY") {
-    if (
-      typeof token !== "string" ||
-      !/^[a-f0-9]{64}$/i.test(token)
-    ) {
-      throw new Error(
-        "Invalid verification token."
-      );
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/i.test(token)) {
+      throw new Error("Invalid verification token.");
     }
 
     return {
-      subject: "Verify your ABARO email",
+      subject: "Verify your ABAROVIA email",
       text: [
-        "Welcome to ABARO!",
+        "Welcome to ABAROVIA!",
         "",
         "Confirm your email address to activate your account.",
         "",
@@ -350,37 +257,29 @@ export function emailContent(
         "",
         `${origin}/verify-email#token=${token}`,
         "",
-        "If you did not create an ABARO account, you can safely ignore this email.",
+        "If you did not create an ABAROVIA account, you can safely ignore this email.",
         "",
-        "ABARO Team",
+        "ABAROVIA Team",
       ].join("\n"),
     };
   }
 
   if (row.kind !== "UPDATE") {
-    throw new Error(
-      "Unsupported email type."
-    );
+    throw new Error("Unsupported email type.");
   }
 
-  const title = safeText(
-    payload.title,
-    "Account update",
-    200
-  );
+  const title = safeText(payload.title, "Account update", 200);
 
   const detail = safeText(
     payload.detail,
     "Open your account to see the details.",
-    2500
+    2500,
   );
 
-  const href = safeHref(
-    payload.href
-  );
+  const href = safeHref(payload.href);
 
   return {
-    subject: `ABARO: ${title}`,
+    subject: `ABAROVIA: ${title}`,
     text: [
       title,
       "",
@@ -388,10 +287,10 @@ export function emailContent(
       "",
       `${origin}${href}`,
       "",
-      "This is a service email about your ABARO account.",
+      "This is a service email about your ABAROVIA account.",
       "Never share your password or verification code.",
       "",
-      "ABARO Team",
+      "ABAROVIA Team",
     ].join("\n"),
   };
 }
@@ -402,32 +301,24 @@ export function emailContent(
 
 function createResendProvider(env) {
   if (!env.RESEND_API_KEY) {
-    throw new Error(
-      "RESEND_API_KEY is missing."
-    );
+    throw new Error("RESEND_API_KEY is missing.");
   }
 
   return async (message, idempotencyKey) => {
-    const response = await fetch(
-      RESEND_ENDPOINT,
-      {
-        method: "POST",
-        signal: AbortSignal.timeout(10000),
-        headers: {
-          Authorization:
-            `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type":
-            "application/json",
-          "Idempotency-Key":
-            idempotencyKey,
-        },
-        body: JSON.stringify(message),
-      }
-    );
+    const response = await fetch(RESEND_ENDPOINT, {
+      method: "POST",
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify(message),
+    });
 
     if (!response.ok) {
       const error = new Error(
-        `Email provider returned HTTP ${response.status}`
+        `Email provider returned HTTP ${response.status}`,
       );
 
       error.status = response.status;
@@ -435,13 +326,10 @@ function createResendProvider(env) {
       throw error;
     }
 
-    const result =
-      await response.json();
+    const result = await response.json();
 
     if (!result?.id) {
-      throw new Error(
-        "Email provider did not accept the message."
-      );
+      throw new Error("Email provider did not accept the message.");
     }
 
     return {
@@ -456,12 +344,7 @@ function createResendProvider(env) {
 
 export async function processEmails(
   db,
-  {
-    send,
-    env = process.env,
-    limit = 20,
-    userId,
-  } = {}
+  { send, env = process.env, limit = 20, userId } = {},
 ) {
   if (
     !send &&
@@ -475,38 +358,23 @@ export async function processEmails(
 
   const origin = emailOrigin(env);
 
-  if (
-    !Number.isInteger(limit) ||
-    limit < 1 ||
-    limit > MAX_BATCH_SIZE
-  ) {
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_BATCH_SIZE) {
     fail(
       "INVALID_EMAIL_LIMIT",
       `Email batch limit must be between 1 and ${MAX_BATCH_SIZE}.`,
-      400
+      400,
     );
   }
 
-  if (
-    !env.EMAIL_FROM ||
-    /[\r\n]/.test(env.EMAIL_FROM)
-  ) {
-    throw new Error(
-      "Configure an authorised EMAIL_FROM sender."
-    );
+  if (!env.EMAIL_FROM || /[\r\n]/.test(env.EMAIL_FROM)) {
+    throw new Error("Configure an authorised EMAIL_FROM sender.");
   }
 
-  if (
-    env.EMAIL_REPLY_TO &&
-    /[\r\n]/.test(env.EMAIL_REPLY_TO)
-  ) {
-    throw new Error(
-      "EMAIL_REPLY_TO contains invalid characters."
-    );
+  if (env.EMAIL_REPLY_TO && /[\r\n]/.test(env.EMAIL_REPLY_TO)) {
+    throw new Error("EMAIL_REPLY_TO contains invalid characters.");
   }
 
-  const provider =
-    send || createResendProvider(env);
+  const provider = send || createResendProvider(env);
 
   validateEmailIdentities(env);
   const deliveryStart = env.EMAIL_DELIVERY_START_AT
@@ -518,17 +386,9 @@ export async function processEmails(
 
   const now = new Date();
 
-  let query =
-    db.orm.public.EmailOutbox
-      .where((e) =>
-        e.sentAt.isNull()
-      )
-      .where((e) =>
-        e.failedAt.isNull()
-      )
-      .where((e) =>
-        e.nextAttemptAt.lte(now)
-      );
+  let query = db.orm.public.EmailOutbox.where((e) => e.sentAt.isNull())
+    .where((e) => e.failedAt.isNull())
+    .where((e) => e.nextAttemptAt.lte(now));
 
   if (userId) {
     query = query.where({
@@ -537,12 +397,11 @@ export async function processEmails(
   }
 
   // Enabling a new sender must not unexpectedly release old development mail.
-  if (deliveryStart) query = query.where((email) => email.createdAt.gte(deliveryStart));
+  if (deliveryStart)
+    query = query.where((email) => email.createdAt.gte(deliveryStart));
 
   const rows = await query
-    .orderBy((e) =>
-      e.createdAt.asc()
-    )
+    .orderBy((e) => e.createdAt.asc())
     .limit(limit)
     .all();
 
@@ -555,55 +414,38 @@ export async function processEmails(
     await db.transaction(async (tx) => {
       // Lock the outbox row to prevent
       // simultaneous workers from processing it.
-      const row =
-        await tx.orm.public.EmailOutbox
-          .where({ id: candidate.id })
-          .forNoKeyUpdate()
-          .first();
+      const row = await tx.orm.public.EmailOutbox.where({ id: candidate.id })
+        .forNoKeyUpdate()
+        .first();
 
       if (
         !row ||
         row.sentAt ||
         row.failedAt ||
-        new Date(
-          row.nextAttemptAt
-        ) > new Date()
+        new Date(row.nextAttemptAt) > new Date()
       ) {
         return;
       }
 
       processed++;
 
-      const payload = parsePayload(
-        row.payload
-      );
+      const payload = parsePayload(row.payload);
 
       if (!payload) {
-        await tx.orm.public.EmailOutbox
-          .where({ id: row.id })
-          .update({
-            failedAt: new Date(),
-          });
+        await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+          failedAt: new Date(),
+        });
 
         failed++;
         return;
       }
 
-      const user =
-        await tx.orm.public.User
-          .where({ id: row.userId })
-          .first();
+      const user = await tx.orm.public.User.where({ id: row.userId }).first();
 
-      if (
-        !user ||
-        !user.isActive ||
-        !user.email
-      ) {
-        await tx.orm.public.EmailOutbox
-          .where({ id: row.id })
-          .update({
-            failedAt: new Date(),
-          });
+      if (!user || !user.isActive || !user.email) {
+        await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+          failedAt: new Date(),
+        });
 
         failed++;
         return;
@@ -616,71 +458,49 @@ export async function processEmails(
       // ------------------------------------------
 
       if (row.kind === "VERIFY") {
-        if (
-          !validUuid(
-            payload.verificationId
-          )
-        ) {
-          await tx.orm.public.EmailOutbox
-            .where({ id: row.id })
-            .update({
-              failedAt: new Date(),
-            });
+        if (!validUuid(payload.verificationId)) {
+          await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+            failedAt: new Date(),
+          });
 
           failed++;
           return;
         }
 
-        const record =
-          await tx.orm.public.EmailVerification
-            .where({
-              id: payload.verificationId,
-            })
-            .first();
+        const record = await tx.orm.public.EmailVerification.where({
+          id: payload.verificationId,
+        }).first();
 
         if (
           !record ||
           record.userId !== user.id ||
           record.usedAt ||
-          new Date(
-            record.expiresAt
-          ) <= new Date() ||
+          new Date(record.expiresAt) <= new Date() ||
           user.email !== record.email ||
           user.emailVerifiedAt
         ) {
-          await tx.orm.public.EmailOutbox
-            .where({ id: row.id })
-            .update({
-              failedAt: new Date(),
-            });
+          await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+            failedAt: new Date(),
+          });
 
           failed++;
           return;
         }
 
-        token = verificationToken(
-          record.id,
-          env
-        );
-      } else if (
-        row.kind === "UPDATE"
-      ) {
+        token = verificationToken(record.id, env);
+      } else if (row.kind === "UPDATE") {
         if (!user.emailVerifiedAt) {
-          await tx.orm.public.EmailOutbox
-            .where({ id: row.id })
-            .update({
-              failedAt: new Date(),
-            });
+          await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+            failedAt: new Date(),
+          });
 
           failed++;
           return;
         }
       } else {
-        await tx.orm.public.EmailOutbox
-          .where({ id: row.id })
-          .update({
-            failedAt: new Date(),
-          });
+        await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+          failedAt: new Date(),
+        });
 
         failed++;
         return;
@@ -691,19 +511,14 @@ export async function processEmails(
       // ------------------------------------------
 
       if (payload.orderId) {
-        const order =
-          await tx.orm.public.Order
-            .where({
-              id: payload.orderId,
-            })
-            .first();
+        const order = await tx.orm.public.Order.where({
+          id: payload.orderId,
+        }).first();
 
         if (!order) {
-          await tx.orm.public.EmailOutbox
-            .where({ id: row.id })
-            .update({
-              failedAt: new Date(),
-            });
+          await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+            failedAt: new Date(),
+          });
 
           failed++;
           return;
@@ -712,38 +527,24 @@ export async function processEmails(
         // Do not automatically suppress all
         // notifications for cancelled orders.
         // Cancellation messages may still be valid.
-        const isCancellationNotice =
-          payload.allowCancelledOrder === true;
+        const isCancellationNotice = payload.allowCancelledOrder === true;
 
-        if (
-          order.status === "CANCELLED" &&
-          !isCancellationNotice
-        ) {
-          await tx.orm.public.EmailOutbox
-            .where({ id: row.id })
-            .update({
-              failedAt: new Date(),
-            });
+        if (order.status === "CANCELLED" && !isCancellationNotice) {
+          await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+            failedAt: new Date(),
+          });
 
           failed++;
           return;
         }
 
         const requiresPayment =
-          payload.requiresPaidOrder !== false &&
-          !isCancellationNotice;
+          payload.requiresPaidOrder !== false && !isCancellationNotice;
 
-        if (
-          requiresPayment &&
-          order.paymentStatus !== "PAID"
-        ) {
-          await tx.orm.public.EmailOutbox
-            .where({ id: row.id })
-            .update({
-              nextAttemptAt: new Date(
-                Date.now() + 60000
-              ),
-            });
+        if (requiresPayment && order.paymentStatus !== "PAID") {
+          await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+            nextAttemptAt: new Date(Date.now() + 60000),
+          });
 
           deferred++;
           return;
@@ -757,19 +558,14 @@ export async function processEmails(
       let content;
 
       try {
-        content = emailContent(
-          row,
-          {
-            origin,
-            token,
-          }
-        );
+        content = emailContent(row, {
+          origin,
+          token,
+        });
       } catch {
-        await tx.orm.public.EmailOutbox
-          .where({ id: row.id })
-          .update({
-            failedAt: new Date(),
-          });
+        await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+          failedAt: new Date(),
+        });
 
         failed++;
         return;
@@ -786,33 +582,21 @@ export async function processEmails(
       // ------------------------------------------
 
       try {
-        const result = await provider(
-          message,
-          row.id
-        );
+        const result = await provider(message, row.id);
 
-        if (
-          result?.error ||
-          !result
-        ) {
-          throw new Error(
-            "Email provider rejected message."
-          );
+        if (result?.error || !result) {
+          throw new Error("Email provider rejected message.");
         }
 
-        await tx.orm.public.EmailOutbox
-          .where({ id: row.id })
-          .update({
-            sentAt: new Date(),
-            attempts:
-              row.attempts + 1,
-            payload: "{}",
-          });
+        await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+          sentAt: new Date(),
+          attempts: row.attempts + 1,
+          payload: "{}",
+        });
 
         sent++;
       } catch (error) {
-        const attempts =
-          row.attempts + 1;
+        const attempts = row.attempts + 1;
 
         const permanentFailure =
           error?.status === 400 ||
@@ -820,30 +604,15 @@ export async function processEmails(
           error?.status === 403 ||
           error?.status === 422;
 
-        const exhausted =
-          attempts >=
-          MAX_EMAIL_ATTEMPTS;
+        const exhausted = attempts >= MAX_EMAIL_ATTEMPTS;
 
-        await tx.orm.public.EmailOutbox
-          .where({ id: row.id })
-          .update({
-            attempts,
-            nextAttemptAt:
-              new Date(
-                Date.now() +
-                  retryDelay(attempts)
-              ),
-            failedAt:
-              permanentFailure ||
-              exhausted
-                ? new Date()
-                : null,
-          });
+        await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+          attempts,
+          nextAttemptAt: new Date(Date.now() + retryDelay(attempts)),
+          failedAt: permanentFailure || exhausted ? new Date() : null,
+        });
 
-        if (
-          permanentFailure ||
-          exhausted
-        ) {
+        if (permanentFailure || exhausted) {
           failed++;
         } else {
           deferred++;
@@ -867,12 +636,7 @@ export async function processEmails(
 
 export async function queueAuditEmail(
   tx,
-  {
-    action,
-    entityId,
-    details = {},
-    eventId,
-  }
+  { action, entityId, details = {}, eventId },
 ) {
   let userId;
   let title;
@@ -882,78 +646,49 @@ export async function queueAuditEmail(
   // LISTING NOTIFICATIONS
   // ----------------------------------------------
 
-  if (
-    action.startsWith(
-      "LISTING_"
-    )
-  ) {
-    const row =
-      await tx.orm.public.Product
-        .where({
-          id: entityId,
-        })
-        .first();
+  if (action.startsWith("LISTING_")) {
+    const row = await tx.orm.public.Product.where({
+      id: entityId,
+    }).first();
 
     userId = row?.sellerId;
 
-    href =
-      `/sell/listings/${entityId}`;
+    href = `/sell/listings/${entityId}`;
 
     title = {
-      LISTING_SUBMIT:
-        "Listing submitted for approval",
-      LISTING_APPROVE:
-        "Listing approved and published",
-      LISTING_RETURN:
-        "Listing needs changes",
-      LISTING_SUSPEND:
-        "Listing suspended",
-      LISTING_RESTORE:
-        "Listing restored to draft",
+      LISTING_SUBMIT: "Listing submitted for approval",
+      LISTING_APPROVE: "Listing approved and published",
+      LISTING_RETURN: "Listing needs changes",
+      LISTING_SUSPEND: "Listing suspended",
+      LISTING_RESTORE: "Listing restored to draft",
     }[action];
   }
 
   // ----------------------------------------------
   // LOGISTICS NOTIFICATIONS
   // ----------------------------------------------
+  else if (action.startsWith("LOGISTICS_APPLICATION_")) {
+    const row = await tx.orm.public.LogisticsApplication.where({
+      id: entityId,
+    })
+      .include("provider")
+      .first();
 
-  else if (
-    action.startsWith(
-      "LOGISTICS_APPLICATION_"
-    )
-  ) {
-    const row =
-      await tx.orm.public.LogisticsApplication
-        .where({
-          id: entityId,
-        })
-        .include(
-          "provider"
-        )
-        .first();
+    userId = row?.provider?.userId;
 
-    userId =
-      row?.provider?.userId;
-
-    href =
-      "/logistics/register";
+    href = "/logistics/register";
 
     title = {
-      LOGISTICS_APPLICATION_SUBMIT:
-        "Logistics application submitted",
-      LOGISTICS_APPLICATION_APPROVE:
-        "Logistics application approved",
-      LOGISTICS_APPLICATION_RETURN:
-        "Logistics application needs changes",
-      LOGISTICS_APPLICATION_CANCEL:
-        "Logistics application cancelled",
+      LOGISTICS_APPLICATION_SUBMIT: "Logistics application submitted",
+      LOGISTICS_APPLICATION_APPROVE: "Logistics application approved",
+      LOGISTICS_APPLICATION_RETURN: "Logistics application needs changes",
+      LOGISTICS_APPLICATION_CANCEL: "Logistics application cancelled",
     }[action];
   }
 
   // ----------------------------------------------
   // SELLER VERIFICATION NOTIFICATIONS
   // ----------------------------------------------
-
   else if (
     [
       "VERIFICATION_SUBMIT",
@@ -961,28 +696,20 @@ export async function queueAuditEmail(
       "VERIFICATION_RETURN",
     ].includes(action)
   ) {
-    const row =
-      await tx.orm.public.SellerVerificationSubmission
-        .where({
-          id: entityId,
-        })
-        .include(
-          "profile"
-        )
-        .first();
+    const row = await tx.orm.public.SellerVerificationSubmission.where({
+      id: entityId,
+    })
+      .include("profile")
+      .first();
 
-    userId =
-      row?.profile?.sellerId;
+    userId = row?.profile?.sellerId;
 
     href = "/profile";
 
     title = {
-      VERIFICATION_SUBMIT:
-        "Seller verification submitted",
-      VERIFICATION_APPROVE:
-        "Seller verification approved",
-      VERIFICATION_RETURN:
-        "Seller verification needs changes",
+      VERIFICATION_SUBMIT: "Seller verification submitted",
+      VERIFICATION_APPROVE: "Seller verification approved",
+      VERIFICATION_RETURN: "Seller verification needs changes",
     }[action];
   }
 
@@ -990,22 +717,15 @@ export async function queueAuditEmail(
   // QUEUE NOTIFICATION
   // ----------------------------------------------
 
-  if (
-    userId &&
-    title &&
-    eventId
-  ) {
+  if (userId && title && eventId) {
     await queueEmail(tx, {
       userId,
-      eventKey:
-        `audit:${eventId}`,
+      eventKey: `audit:${eventId}`,
       kind: "UPDATE",
       payload: {
         title,
         href,
-        detail:
-          details?.note ||
-          "Sign in to see the status and next steps.",
+        detail: details?.note || "Sign in to see the status and next steps.",
       },
     });
   }
