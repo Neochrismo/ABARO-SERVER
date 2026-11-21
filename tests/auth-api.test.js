@@ -4,6 +4,8 @@ import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { db } from '../src/prisma/db.js';
+import {verificationToken,processEmails} from '../src/lib/email.js';
+process.env.EMAIL_TOKEN_KEY=randomBytes(32).toString('hex');
 
 // Creates one uniquely named test account and deletes only that account afterward.
 test('registration and cookie sessions', async (t) => {
@@ -23,10 +25,19 @@ test('registration and cookie sessions', async (t) => {
     });
     await t.test('rate limits repeated authentication attempts', async () => {
       const limitedApp = createApp();
-      for (let i = 0; i < 20; i++) {
-        await request(limitedApp).post('/api/auth/login').set('Origin', origin).send({}).expect(400);
+
+      // Give this fixture its own IP so shared middleware counters do not
+      // block the separate registration and session checks below.
+      limitedApp.set('trust proxy', 1);
+      const limitedLogin = () => request(limitedApp)
+        .post('/api/auth/login')
+        .set('Origin', origin)
+        .set('X-Forwarded-For', '192.0.2.10');
+
+      for (let i = 0; i < 10; i++) {
+        await limitedLogin().send({}).expect(400);
       }
-      await request(limitedApp).post('/api/auth/login').set('Origin', origin).send({}).expect(429);
+      await limitedLogin().send({}).expect(429);
     });
     await t.test('registers a buyer and stores only a password hash', async () => {
       const res = await post('/register').send(signup).expect(201);
@@ -42,6 +53,21 @@ test('registration and cookie sessions', async (t) => {
       await post('/register').send(signup).expect(409);
       await post('/login').send({ email, password: 'incorrect-password' }).expect(401);
       await request(app).get('/api/auth/me').expect(401);
+    });
+    await t.test('unverified accounts cannot sign in; verification is private and single-use',async()=>{
+      await post('/login').send({email,password}).expect(403);
+      const record=await db.orm.public.EmailVerification.where({userId}).first();
+      assert(record);const token=verificationToken(record.id);assert.notEqual(record.tokenHash,token);
+      const delivered=[];
+      await processEmails(db,{userId,send:async(message,key)=>{delivered.push({message,key});return {data:{id:'mock'}};},env:{...process.env,EMAIL_SITE_URL:'https://abaro.example',EMAIL_FROM:'ABARO <noreply@abaro.example>'}});
+      // No real provider was contacted. Only this fixture's email is inspected.
+      const confirmation=delivered.find(row=>row.message.to.includes(email));assert(confirmation);assert(confirmation.message.text.includes('#token='+token));
+      await post('/resend-verification').send({email}).expect(200);
+      assert.equal((await db.orm.public.EmailVerification.where({userId}).all()).length,1);
+      await post('/verify-email').send({token:'f'.repeat(64)}).expect(400);
+      const results=await Promise.all([post('/verify-email').send({token}),post('/verify-email').send({token})]);
+      assert.deepEqual(results.map(result=>result.status).sort(),[200,400]);
+      assert((await db.orm.public.User.where({id:userId}).first()).emailVerifiedAt);
     });
     await t.test('login sets an HttpOnly cookie and restores the user', async () => {
       const res = await post('/login').send({ email: email.toUpperCase(), password, rememberMe: true }).expect(200);

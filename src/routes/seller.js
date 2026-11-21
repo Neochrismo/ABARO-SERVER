@@ -1,4 +1,5 @@
 import { requireSellerDashboard } from '../lib/workspaces.js';
+import {audit} from '../lib/admin.js';
 import { sellerVerificationRouter } from './seller-verification.js';
 import { requireVerifiedProfile, consumeListingSlot } from '../lib/seller-verification.js';
 import { liveMediaRouter } from './live-media.js';
@@ -245,7 +246,9 @@ export function sellerRouter({ db, origins }) {
       if (status === 'ACTIVE' && existing.mediaReady && ['PENDING','APPROVED'].includes(existing.reviewStatus)) return existing;
       if (status === 'ACTIVE' && scaledQuantity(existing.stockQuantity) - scaledQuantity(existing.reservedQuantity) < scaledQuantity(existing.minOrderQuantity)) throw new ShopError('INSUFFICIENT_STOCK', 'Available stock must meet the minimum order quantity.', 400);
       if (status === 'ACTIVE') { await requireCameraMedia(tx, id); await consumeListingSlot(tx, verifiedProfile, existing); }
-      return query.select(...listingFields).update({ status: status === 'ACTIVE' ? 'DRAFT' : status, mediaReady: status === 'ACTIVE', reviewStatus: existing.reviewStatus === 'SUSPENDED' ? 'SUSPENDED' : status === 'ACTIVE' ? 'PENDING' : 'DRAFT' });
+      const saved=await query.select(...listingFields).update({ status: status === 'ACTIVE' ? 'DRAFT' : status, mediaReady: status === 'ACTIVE', reviewStatus: existing.reviewStatus === 'SUSPENDED' ? 'SUSPENDED' : status === 'ACTIVE' ? 'PENDING' : 'DRAFT' });
+      if(status==='ACTIVE')await audit(tx,req.account.id,'LISTING_SUBMIT','Product',id,{title:existing.title});
+      return saved;
     });
     res.json({ data: serializeListing(product) });
   });

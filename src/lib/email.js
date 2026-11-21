@@ -1,0 +1,1012 @@
+
+import {
+  createHash,
+  createHmac,
+  randomUUID,
+} from "node:crypto";
+
+import { ShopError } from "./shop-settings.js";
+import { emailIdentity, validateEmailIdentities } from "./email-identities.js";
+
+// ==================================================
+// CONFIGURATION
+// ==================================================
+
+const VERIFICATION_EXPIRY_MS = 30 * 60 * 1000;
+const VERIFICATION_COOLDOWN_MS = 60 * 1000;
+
+const MAX_EMAIL_ATTEMPTS = 10;
+const MAX_BATCH_SIZE = 100;
+
+const RETRY_BASE_MS = 30 * 1000;
+const RETRY_MAX_MS = 60 * 60 * 1000;
+
+const RESEND_ENDPOINT = "https://api.resend.com/emails";
+
+const EMAIL_KINDS = new Set([
+  "VERIFY",
+  "UPDATE",
+]);
+
+const fail = (code, message, status = 409) => {
+  throw new ShopError(code, message, status);
+};
+
+const validUuid = (value) =>
+  typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    value
+  );
+
+const safeText = (value, fallback, maxLength) =>
+  String(value ?? fallback)
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .trim()
+    .slice(0, maxLength);
+
+function parsePayload(value) {
+  try {
+    const parsed = JSON.parse(value);
+
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      Array.isArray(parsed)
+    ) {
+      return null;
+    }
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function retryDelay(attempts) {
+  return Math.min(
+    RETRY_MAX_MS,
+    RETRY_BASE_MS *
+      2 ** Math.min(attempts, 7)
+  );
+}
+
+function safeHref(value) {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    !/^\/[a-zA-Z0-9/_-]*$/.test(value)
+  ) {
+    return "/dashboard";
+  }
+
+  return value;
+}
+
+// ==================================================
+// TOKEN HASHING
+// ==================================================
+
+export const tokenHash = (value) =>
+  createHash("sha256")
+    .update(value)
+    .digest("hex");
+
+// ==================================================
+// VERIFICATION TOKEN
+// ==================================================
+
+export function verificationToken(
+  id,
+  env = process.env
+) {
+  const key =
+    env.EMAIL_TOKEN_KEY ||
+    env.VERIFICATION_ENCRYPTION_KEY;
+
+  if (!/^[a-f0-9]{64}$/i.test(key || "")) {
+    fail(
+      "EMAIL_SETUP_REQUIRED",
+      "Email verification is not configured yet. Please contact support.",
+      503
+    );
+  }
+
+  return createHmac(
+    "sha256",
+    Buffer.from(key, "hex")
+  )
+    .update(
+      `abaro-email-verification-v1:${id}`
+    )
+    .digest("hex");
+}
+
+// ==================================================
+// TRUSTED WEBSITE ORIGIN
+// ==================================================
+
+export function emailOrigin(
+  env = process.env
+) {
+  const value = env.EMAIL_SITE_URL;
+
+  let url;
+
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(
+      "Set EMAIL_SITE_URL to the website origin."
+    );
+  }
+
+  const localHttp =
+    env.NODE_ENV !== "production" &&
+    url.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(
+      url.hostname
+    );
+
+  if (
+    (url.protocol !== "https:" && !localHttp) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error(
+      "EMAIL_SITE_URL must be a trusted website origin using HTTPS."
+    );
+  }
+
+  return url.origin;
+}
+
+// ==================================================
+// QUEUE EMAIL
+// ==================================================
+
+export async function queueEmail(
+  tx,
+  {
+    userId,
+    eventKey,
+    kind,
+    payload = {},
+  }
+) {
+  if (!userId || !eventKey) {
+    fail(
+      "INVALID_EMAIL_EVENT",
+      "Email event is missing required information.",
+      400
+    );
+  }
+
+  if (
+    typeof eventKey !== "string" ||
+    eventKey.length > 200
+  ) {
+    fail(
+      "INVALID_EMAIL_EVENT",
+      "Invalid email event key.",
+      400
+    );
+  }
+
+  if (!EMAIL_KINDS.has(kind)) {
+    fail(
+      "INVALID_EMAIL_KIND",
+      "Unsupported email type.",
+      400
+    );
+  }
+
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    Array.isArray(payload)
+  ) {
+    fail(
+      "INVALID_EMAIL_PAYLOAD",
+      "Invalid email payload.",
+      400
+    );
+  }
+
+  return tx.orm.public.EmailOutbox.create({
+    userId,
+    eventKey,
+    kind,
+    payload: JSON.stringify(payload),
+  });
+}
+
+// ==================================================
+// ISSUE EMAIL VERIFICATION
+// ==================================================
+
+export async function issueVerification(
+  tx,
+  user
+) {
+  const now = new Date();
+
+  const currentUser =
+    await tx.orm.public.User
+      .where({ id: user.id })
+      .forNoKeyUpdate()
+      .first();
+
+  if (
+    !currentUser ||
+    !currentUser.isActive
+  ) {
+    fail(
+      "ACCOUNT_UNAVAILABLE",
+      "Account is unavailable.",
+      403
+    );
+  }
+
+  if (currentUser.emailVerifiedAt) {
+    return false;
+  }
+
+  const last =
+    await tx.orm.public.EmailVerification
+      .where({ userId: user.id })
+      .orderBy((v) => v.createdAt.desc())
+      .first();
+
+  if (
+    last &&
+    new Date(last.createdAt).getTime() >
+      now.getTime() -
+        VERIFICATION_COOLDOWN_MS
+  ) {
+    return false;
+  }
+
+  const id = randomUUID();
+
+  // Validate configuration before invalidating
+  // previously issued tokens.
+  const token = verificationToken(id);
+
+  const unused =
+    await tx.orm.public.EmailVerification
+      .where({ userId: user.id })
+      .where((v) => v.usedAt.isNull())
+      .all();
+
+  for (const record of unused) {
+    await tx.orm.public.EmailVerification
+      .where({ id: record.id })
+      .update({
+        usedAt: now,
+      });
+  }
+
+  await tx.orm.public.EmailVerification.create({
+    id,
+    userId: currentUser.id,
+    email: currentUser.email,
+    tokenHash: tokenHash(token),
+    expiresAt: new Date(
+      now.getTime() +
+        VERIFICATION_EXPIRY_MS
+    ),
+  });
+
+  await queueEmail(tx, {
+    userId: currentUser.id,
+    eventKey: `verify:${id}`,
+    kind: "VERIFY",
+    payload: {
+      verificationId: id,
+    },
+  });
+
+  return true;
+}
+
+// ==================================================
+// EMAIL CONTENT
+// ==================================================
+
+export function emailContent(
+  row,
+  { origin, token } = {}
+) {
+  const payload = parsePayload(row.payload);
+
+  if (!payload) {
+    throw new Error(
+      "Invalid email payload."
+    );
+  }
+
+  if (row.kind === "VERIFY") {
+    if (
+      typeof token !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(token)
+    ) {
+      throw new Error(
+        "Invalid verification token."
+      );
+    }
+
+    return {
+      subject: "Verify your ABARO email",
+      text: [
+        "Welcome to ABARO!",
+        "",
+        "Confirm your email address to activate your account.",
+        "",
+        "This verification link expires in 30 minutes and can only be used once.",
+        "",
+        `${origin}/verify-email#token=${token}`,
+        "",
+        "If you did not create an ABARO account, you can safely ignore this email.",
+        "",
+        "ABARO Team",
+      ].join("\n"),
+    };
+  }
+
+  if (row.kind !== "UPDATE") {
+    throw new Error(
+      "Unsupported email type."
+    );
+  }
+
+  const title = safeText(
+    payload.title,
+    "Account update",
+    200
+  );
+
+  const detail = safeText(
+    payload.detail,
+    "Open your account to see the details.",
+    2500
+  );
+
+  const href = safeHref(
+    payload.href
+  );
+
+  return {
+    subject: `ABARO: ${title}`,
+    text: [
+      title,
+      "",
+      detail,
+      "",
+      `${origin}${href}`,
+      "",
+      "This is a service email about your ABARO account.",
+      "Never share your password or verification code.",
+      "",
+      "ABARO Team",
+    ].join("\n"),
+  };
+}
+
+// ==================================================
+// RESEND PROVIDER
+// ==================================================
+
+function createResendProvider(env) {
+  if (!env.RESEND_API_KEY) {
+    throw new Error(
+      "RESEND_API_KEY is missing."
+    );
+  }
+
+  return async (message, idempotencyKey) => {
+    const response = await fetch(
+      RESEND_ENDPOINT,
+      {
+        method: "POST",
+        signal: AbortSignal.timeout(10000),
+        headers: {
+          Authorization:
+            `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type":
+            "application/json",
+          "Idempotency-Key":
+            idempotencyKey,
+        },
+        body: JSON.stringify(message),
+      }
+    );
+
+    if (!response.ok) {
+      const error = new Error(
+        `Email provider returned HTTP ${response.status}`
+      );
+
+      error.status = response.status;
+
+      throw error;
+    }
+
+    const result =
+      await response.json();
+
+    if (!result?.id) {
+      throw new Error(
+        "Email provider did not accept the message."
+      );
+    }
+
+    return {
+      data: result,
+    };
+  };
+}
+
+// ==================================================
+// OUTBOX PROCESSING
+// ==================================================
+
+export async function processEmails(
+  db,
+  {
+    send,
+    env = process.env,
+    limit = 20,
+    userId,
+  } = {}
+) {
+  if (
+    !send &&
+    (env.EMAIL_DELIVERY_ENABLED === "false" || !env.RESEND_API_KEY)
+  ) {
+    return {
+      enabled: false,
+      processed: 0,
+    };
+  }
+
+  const origin = emailOrigin(env);
+
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > MAX_BATCH_SIZE
+  ) {
+    fail(
+      "INVALID_EMAIL_LIMIT",
+      `Email batch limit must be between 1 and ${MAX_BATCH_SIZE}.`,
+      400
+    );
+  }
+
+  if (
+    !env.EMAIL_FROM ||
+    /[\r\n]/.test(env.EMAIL_FROM)
+  ) {
+    throw new Error(
+      "Configure an authorised EMAIL_FROM sender."
+    );
+  }
+
+  if (
+    env.EMAIL_REPLY_TO &&
+    /[\r\n]/.test(env.EMAIL_REPLY_TO)
+  ) {
+    throw new Error(
+      "EMAIL_REPLY_TO contains invalid characters."
+    );
+  }
+
+  const provider =
+    send || createResendProvider(env);
+
+  validateEmailIdentities(env);
+  const deliveryStart = env.EMAIL_DELIVERY_START_AT
+    ? new Date(env.EMAIL_DELIVERY_START_AT)
+    : null;
+  if (deliveryStart && !Number.isFinite(deliveryStart.getTime())) {
+    throw new Error("EMAIL_DELIVERY_START_AT must be a valid date and time.");
+  }
+
+  const now = new Date();
+
+  let query =
+    db.orm.public.EmailOutbox
+      .where((e) =>
+        e.sentAt.isNull()
+      )
+      .where((e) =>
+        e.failedAt.isNull()
+      )
+      .where((e) =>
+        e.nextAttemptAt.lte(now)
+      );
+
+  if (userId) {
+    query = query.where({
+      userId,
+    });
+  }
+
+  // Enabling a new sender must not unexpectedly release old development mail.
+  if (deliveryStart) query = query.where((email) => email.createdAt.gte(deliveryStart));
+
+  const rows = await query
+    .orderBy((e) =>
+      e.createdAt.asc()
+    )
+    .limit(limit)
+    .all();
+
+  let processed = 0;
+  let sent = 0;
+  let deferred = 0;
+  let failed = 0;
+
+  for (const candidate of rows) {
+    await db.transaction(async (tx) => {
+      // Lock the outbox row to prevent
+      // simultaneous workers from processing it.
+      const row =
+        await tx.orm.public.EmailOutbox
+          .where({ id: candidate.id })
+          .forNoKeyUpdate()
+          .first();
+
+      if (
+        !row ||
+        row.sentAt ||
+        row.failedAt ||
+        new Date(
+          row.nextAttemptAt
+        ) > new Date()
+      ) {
+        return;
+      }
+
+      processed++;
+
+      const payload = parsePayload(
+        row.payload
+      );
+
+      if (!payload) {
+        await tx.orm.public.EmailOutbox
+          .where({ id: row.id })
+          .update({
+            failedAt: new Date(),
+          });
+
+        failed++;
+        return;
+      }
+
+      const user =
+        await tx.orm.public.User
+          .where({ id: row.userId })
+          .first();
+
+      if (
+        !user ||
+        !user.isActive ||
+        !user.email
+      ) {
+        await tx.orm.public.EmailOutbox
+          .where({ id: row.id })
+          .update({
+            failedAt: new Date(),
+          });
+
+        failed++;
+        return;
+      }
+
+      let token;
+
+      // ------------------------------------------
+      // VERIFY EMAIL
+      // ------------------------------------------
+
+      if (row.kind === "VERIFY") {
+        if (
+          !validUuid(
+            payload.verificationId
+          )
+        ) {
+          await tx.orm.public.EmailOutbox
+            .where({ id: row.id })
+            .update({
+              failedAt: new Date(),
+            });
+
+          failed++;
+          return;
+        }
+
+        const record =
+          await tx.orm.public.EmailVerification
+            .where({
+              id: payload.verificationId,
+            })
+            .first();
+
+        if (
+          !record ||
+          record.userId !== user.id ||
+          record.usedAt ||
+          new Date(
+            record.expiresAt
+          ) <= new Date() ||
+          user.email !== record.email ||
+          user.emailVerifiedAt
+        ) {
+          await tx.orm.public.EmailOutbox
+            .where({ id: row.id })
+            .update({
+              failedAt: new Date(),
+            });
+
+          failed++;
+          return;
+        }
+
+        token = verificationToken(
+          record.id,
+          env
+        );
+      } else if (
+        row.kind === "UPDATE"
+      ) {
+        if (!user.emailVerifiedAt) {
+          await tx.orm.public.EmailOutbox
+            .where({ id: row.id })
+            .update({
+              failedAt: new Date(),
+            });
+
+          failed++;
+          return;
+        }
+      } else {
+        await tx.orm.public.EmailOutbox
+          .where({ id: row.id })
+          .update({
+            failedAt: new Date(),
+          });
+
+        failed++;
+        return;
+      }
+
+      // ------------------------------------------
+      // ORDER-RELATED EMAILS
+      // ------------------------------------------
+
+      if (payload.orderId) {
+        const order =
+          await tx.orm.public.Order
+            .where({
+              id: payload.orderId,
+            })
+            .first();
+
+        if (!order) {
+          await tx.orm.public.EmailOutbox
+            .where({ id: row.id })
+            .update({
+              failedAt: new Date(),
+            });
+
+          failed++;
+          return;
+        }
+
+        // Do not automatically suppress all
+        // notifications for cancelled orders.
+        // Cancellation messages may still be valid.
+        const isCancellationNotice =
+          payload.allowCancelledOrder === true;
+
+        if (
+          order.status === "CANCELLED" &&
+          !isCancellationNotice
+        ) {
+          await tx.orm.public.EmailOutbox
+            .where({ id: row.id })
+            .update({
+              failedAt: new Date(),
+            });
+
+          failed++;
+          return;
+        }
+
+        const requiresPayment =
+          payload.requiresPaidOrder !== false &&
+          !isCancellationNotice;
+
+        if (
+          requiresPayment &&
+          order.paymentStatus !== "PAID"
+        ) {
+          await tx.orm.public.EmailOutbox
+            .where({ id: row.id })
+            .update({
+              nextAttemptAt: new Date(
+                Date.now() + 60000
+              ),
+            });
+
+          deferred++;
+          return;
+        }
+      }
+
+      // ------------------------------------------
+      // BUILD EMAIL
+      // ------------------------------------------
+
+      let content;
+
+      try {
+        content = emailContent(
+          row,
+          {
+            origin,
+            token,
+          }
+        );
+      } catch {
+        await tx.orm.public.EmailOutbox
+          .where({ id: row.id })
+          .update({
+            failedAt: new Date(),
+          });
+
+        failed++;
+        return;
+      }
+
+      const message = {
+        ...emailIdentity(row, env),
+        to: [user.email],
+        ...content,
+      };
+
+      // ------------------------------------------
+      // SEND EMAIL
+      // ------------------------------------------
+
+      try {
+        const result = await provider(
+          message,
+          row.id
+        );
+
+        if (
+          result?.error ||
+          !result
+        ) {
+          throw new Error(
+            "Email provider rejected message."
+          );
+        }
+
+        await tx.orm.public.EmailOutbox
+          .where({ id: row.id })
+          .update({
+            sentAt: new Date(),
+            attempts:
+              row.attempts + 1,
+            payload: "{}",
+          });
+
+        sent++;
+      } catch (error) {
+        const attempts =
+          row.attempts + 1;
+
+        const permanentFailure =
+          error?.status === 400 ||
+          error?.status === 401 ||
+          error?.status === 403 ||
+          error?.status === 422;
+
+        const exhausted =
+          attempts >=
+          MAX_EMAIL_ATTEMPTS;
+
+        await tx.orm.public.EmailOutbox
+          .where({ id: row.id })
+          .update({
+            attempts,
+            nextAttemptAt:
+              new Date(
+                Date.now() +
+                  retryDelay(attempts)
+              ),
+            failedAt:
+              permanentFailure ||
+              exhausted
+                ? new Date()
+                : null,
+          });
+
+        if (
+          permanentFailure ||
+          exhausted
+        ) {
+          failed++;
+        } else {
+          deferred++;
+        }
+      }
+    });
+  }
+
+  return {
+    enabled: true,
+    processed,
+    sent,
+    deferred,
+    failed,
+  };
+}
+
+// ==================================================
+// AUDIT EMAIL NOTIFICATIONS
+// ==================================================
+
+export async function queueAuditEmail(
+  tx,
+  {
+    action,
+    entityId,
+    details = {},
+    eventId,
+  }
+) {
+  let userId;
+  let title;
+  let href;
+
+  // ----------------------------------------------
+  // LISTING NOTIFICATIONS
+  // ----------------------------------------------
+
+  if (
+    action.startsWith(
+      "LISTING_"
+    )
+  ) {
+    const row =
+      await tx.orm.public.Product
+        .where({
+          id: entityId,
+        })
+        .first();
+
+    userId = row?.sellerId;
+
+    href =
+      `/sell/listings/${entityId}`;
+
+    title = {
+      LISTING_SUBMIT:
+        "Listing submitted for approval",
+      LISTING_APPROVE:
+        "Listing approved and published",
+      LISTING_RETURN:
+        "Listing needs changes",
+      LISTING_SUSPEND:
+        "Listing suspended",
+      LISTING_RESTORE:
+        "Listing restored to draft",
+    }[action];
+  }
+
+  // ----------------------------------------------
+  // LOGISTICS NOTIFICATIONS
+  // ----------------------------------------------
+
+  else if (
+    action.startsWith(
+      "LOGISTICS_APPLICATION_"
+    )
+  ) {
+    const row =
+      await tx.orm.public.LogisticsApplication
+        .where({
+          id: entityId,
+        })
+        .include(
+          "provider"
+        )
+        .first();
+
+    userId =
+      row?.provider?.userId;
+
+    href =
+      "/logistics/register";
+
+    title = {
+      LOGISTICS_APPLICATION_SUBMIT:
+        "Logistics application submitted",
+      LOGISTICS_APPLICATION_APPROVE:
+        "Logistics application approved",
+      LOGISTICS_APPLICATION_RETURN:
+        "Logistics application needs changes",
+      LOGISTICS_APPLICATION_CANCEL:
+        "Logistics application cancelled",
+    }[action];
+  }
+
+  // ----------------------------------------------
+  // SELLER VERIFICATION NOTIFICATIONS
+  // ----------------------------------------------
+
+  else if (
+    [
+      "VERIFICATION_SUBMIT",
+      "VERIFICATION_APPROVE",
+      "VERIFICATION_RETURN",
+    ].includes(action)
+  ) {
+    const row =
+      await tx.orm.public.SellerVerificationSubmission
+        .where({
+          id: entityId,
+        })
+        .include(
+          "profile"
+        )
+        .first();
+
+    userId =
+      row?.profile?.sellerId;
+
+    href = "/profile";
+
+    title = {
+      VERIFICATION_SUBMIT:
+        "Seller verification submitted",
+      VERIFICATION_APPROVE:
+        "Seller verification approved",
+      VERIFICATION_RETURN:
+        "Seller verification needs changes",
+    }[action];
+  }
+
+  // ----------------------------------------------
+  // QUEUE NOTIFICATION
+  // ----------------------------------------------
+
+  if (
+    userId &&
+    title &&
+    eventId
+  ) {
+    await queueEmail(tx, {
+      userId,
+      eventKey:
+        `audit:${eventId}`,
+      kind: "UPDATE",
+      payload: {
+        title,
+        href,
+        detail:
+          details?.note ||
+          "Sign in to see the status and next steps.",
+      },
+    });
+  }
+}

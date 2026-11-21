@@ -15,7 +15,7 @@ test('live media upload, retry and listing edits', async (t) => {
   const origin = (process.env.FRONTEND_ORIGINS ?? 'http://localhost:5173').split(',')[0].trim();
   const users = [];
   const account = async () => {
-    const u = await db.orm.public.User.create({ name: 'Camera Test', email: `camera-${randomUUID()}@example.invalid`, passwordHash: 'not-a-login-hash' }); users.push(u.id);
+    const u = await db.orm.public.User.create({ name: 'Camera Test', email: `camera-${randomUUID()}@example.invalid`, emailVerifiedAt:new Date(),passwordHash:'not-a-login-hash' }); users.push(u.id);
     await db.orm.public.UserRole.create({ userId: u.id, role: 'BUYER' });
     const token = randomBytes(32).toString('hex');
     await db.orm.public.RefreshToken.create({ userId: u.id, tokenHash: createHash('sha256').update(token).digest('hex'), expiresAt: new Date(Date.now()+1200000) });

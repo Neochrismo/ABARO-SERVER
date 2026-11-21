@@ -8,7 +8,7 @@ import { readyCameraFixtures } from './camera-fixtures.js';
 const origin=(process.env.FRONTEND_ORIGINS??'http://localhost:5173').split(',')[0].trim();
 test('admin dashboard permissions, review workflows and audit history',async(t)=>{
   const app=createApp();const users=[];const products=[];let category,sub,entry,report,provider,order,sellerOrder,dispute,emptyCategory;
-  const account=async(admin=false)=>{const row=await db.orm.public.User.create({name:'Admin integration fixture',email:`admin-test-${randomUUID()}@example.invalid`,passwordHash:'not-a-login-hash'});users.push(row.id);await db.orm.public.UserRole.create({userId:row.id,role:admin?'ADMIN':'BUYER'});const token=randomBytes(32).toString('hex');await db.orm.public.RefreshToken.create({userId:row.id,tokenHash:createHash('sha256').update(token).digest('hex'),expiresAt:new Date(Date.now()+1200000)});return {...row,cookie:`nostra_session=${token}`};};
+  const account=async(admin=false)=>{const row=await db.orm.public.User.create({name:'Admin integration fixture',email:`admin-test-${randomUUID()}@example.invalid`,emailVerifiedAt:new Date(),passwordHash:'not-a-login-hash'});users.push(row.id);await db.orm.public.UserRole.create({userId:row.id,role:admin?'ADMIN':'BUYER'});const token=randomBytes(32).toString('hex');await db.orm.public.RefreshToken.create({userId:row.id,tokenHash:createHash('sha256').update(token).digest('hex'),expiresAt:new Date(Date.now()+1200000)});return {...row,cookie:`nostra_session=${token}`};};
   const call=(u,method,path)=>request(app)[method](`/api/admin${path}`).set('Origin',origin).set('Cookie',u.cookie);
   const sell=(u,method,path)=>request(app)[method](`/api/seller${path}`).set('Origin',origin).set('Cookie',u.cookie);
   let admin,seller,buyer,profile,product;

@@ -11,7 +11,7 @@ test('shop settings and reviewed changes', async (t) => {
   const origin = (process.env.FRONTEND_ORIGINS ?? 'http://localhost:5173').split(',')[0].trim();
   const users = [];
   const makeUser = async (admin = false) => {
-    const user = await db.orm.public.User.create({ name: 'Shop Settings Test', email: `shop-settings-${randomUUID()}@example.invalid`, passwordHash: 'not-a-login-hash' });
+    const user = await db.orm.public.User.create({ name: 'Shop Settings Test', email: `shop-settings-${randomUUID()}@example.invalid`, emailVerifiedAt:new Date(),passwordHash:'not-a-login-hash' });
     users.push(user.id);
     await db.orm.public.UserRole.create({ userId: user.id, role: 'BUYER' });
     if (admin) await db.orm.public.UserRole.create({ userId: user.id, role: 'ADMIN' });

@@ -1,4 +1,5 @@
 import {validateDeployment} from './src/lib/deployment-config.js';
+import {processEmails} from './src/lib/email.js';
 import {purgeDiscoverySessions} from './src/routes/discovery.js';
 import {simulationEnabled} from './src/lib/order-payments.js';
 import {purgeCaseEvidence} from './src/lib/order-care.js';
@@ -24,6 +25,10 @@ void purgePrivateEvidence();
 let expiringOrders=false;
 async function releaseExpiredStock(){if(expiringOrders)return;expiringOrders=true;try{await expireUnpaidOrders(db);}catch{console.error('Stock reservation cleanup will retry.');}finally{expiringOrders=false;}}
 const reservationTimer=setInterval(releaseExpiredStock,60000).unref();
+let mailing=false;
+async function deliverEmails(){if(mailing)return;mailing=true;try{await processEmails(db);}catch{console.error('Email delivery is unavailable; queued messages remain for retry.');}finally{mailing=false;}}
+const emailTimer=setInterval(deliverEmails,10000).unref();
+void deliverEmails();
 void releaseExpiredStock();
 const server = createApp().listen(port, () => console.log(`Nostra API listening on http://localhost:${port}`));
 server.on('error', async (error) => { console.error(error.message); await db.close(); process.exitCode = 1; });
@@ -33,6 +38,7 @@ function shutdown() {
   stopping = true;
   clearInterval(retentionTimer);
   clearInterval(reservationTimer);
+  clearInterval(emailTimer);
   const timeout = setTimeout(() => process.exit(1), 10000).unref();
   server.close(async () => { await db.close(); clearTimeout(timeout); });
 }

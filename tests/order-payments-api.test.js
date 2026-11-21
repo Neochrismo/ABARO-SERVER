@@ -17,7 +17,7 @@ test('simulated order payments are private, idempotent and respect stock reserva
  process.env.PAYMENT_MODE='simulation';process.env.NODE_ENV='test';
  const app=createApp(),call=(user,method,path)=>request(app)[method]('/api'+path).set('Origin',origin).set('Cookie',user.cookie);
  let product,profile;
- async function account(role='BUYER'){const user=await db.orm.public.User.create({name:'Synthetic payment tester',email:`payment-${randomUUID()}@example.invalid`,passwordHash:'not-a-login-hash'});users.push(user.id);await db.orm.public.UserRole.create({userId:user.id,role});const token=randomBytes(32).toString('hex');await db.orm.public.RefreshToken.create({userId:user.id,tokenHash:createHash('sha256').update(token).digest('hex'),expiresAt:new Date(Date.now()+3600000)});return {...user,cookie:'nostra_session='+token};}
+ async function account(role='BUYER'){const user=await db.orm.public.User.create({name:'Synthetic payment tester',email:`payment-${randomUUID()}@example.invalid`,emailVerifiedAt:new Date(),passwordHash:'not-a-login-hash'});users.push(user.id);await db.orm.public.UserRole.create({userId:user.id,role});const token=randomBytes(32).toString('hex');await db.orm.public.RefreshToken.create({userId:user.id,tokenHash:createHash('sha256').update(token).digest('hex'),expiresAt:new Date(Date.now()+3600000)});return {...user,cookie:'nostra_session='+token};}
  let buyer,seller,other,admin;
  async function order({environment='SIMULATION',expired=false}={}){
   const expiresAt=new Date(Date.now()+(expired?-60000:900000));

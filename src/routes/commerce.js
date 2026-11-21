@@ -91,6 +91,7 @@ export function commerceRouter({db,origins}) {
     }
    }
    await tx.orm.public.CartItem.where({cartId:cart.id}).deleteAll();
+   await notify(tx,{userId:req.account.id,type:'ORDER_CREATED',title:order.paymentEnvironment==='SIMULATION'?'Test order created':'Order created',body:'Your order has been created. Payment is awaiting confirmation.',href:'/orders/'+order.id,entityId:order.id,orderId:order.id,eventKey:'buyer-order-created:'+order.id});
    await audit(tx,req.account.id,'ORDER_CREATE','Order',order.id,{paymentStatus:'UNPAID',currency:quote.currency});
    return buyerOrderQuery(tx.orm.public.Order.where({id:order.id})).first();
   });res.status(201).json({data:result});

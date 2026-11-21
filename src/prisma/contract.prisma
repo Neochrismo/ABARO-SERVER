@@ -363,6 +363,8 @@ model User {
   cart                  Cart?
   otpCodes              OtpCode[]
   refreshTokens         RefreshToken[]
+  emailVerifications    EmailVerification[]
+  emailDeliveries       EmailOutbox[]
   identityDocuments     IdentityDocument[] @relation("DocumentSubject")
   identityDocumentsReviewed IdentityDocument[] @relation("DocumentReviewer")
   productMediaUploads   ProductMedia[]     @relation("ProductMediaUploader")
@@ -1812,6 +1814,33 @@ model ReviewReport {
   updatedAt temporal.UpdatedAt
   @@unique([reviewType, reviewId, reporterId])
   @@index([status, createdAt])
+}
+
+model EmailVerification {
+ id String @id @onCreate(uuid())
+ userId String
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ email String
+ tokenHash String @unique
+ expiresAt DateTime
+ usedAt DateTime?
+ createdAt DateTime @default(now()) @onCreate(now())
+ @@index([userId, createdAt])
+}
+
+model EmailOutbox {
+ id String @id @onCreate(uuid())
+ userId String
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ eventKey String @unique
+ kind String
+ payload String
+ attempts Int @default(0)
+ nextAttemptAt DateTime @default(now()) @onCreate(now())
+ sentAt DateTime?
+ failedAt DateTime?
+ createdAt DateTime @default(now()) @onCreate(now())
+ @@index([sentAt, failedAt, nextAttemptAt])
 }
 
 model CatalogueViewSession {

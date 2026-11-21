@@ -12,7 +12,7 @@ test('seller onboarding and listing ownership', async (t) => {
   const users = [];
   const customName = `Custom Test Crop ${randomUUID()}`;
   const makeAccount = async () => {
-    const user = await db.orm.public.User.create({ name: 'Temporary Seller Test', email: `seller-test-${randomUUID()}@example.invalid`, passwordHash: 'not-a-login-hash' });
+    const user = await db.orm.public.User.create({ name: 'Temporary Seller Test', email: `seller-test-${randomUUID()}@example.invalid`, emailVerifiedAt:new Date(),passwordHash:'not-a-login-hash' });
     users.push(user.id);
     await db.orm.public.UserRole.create({ userId: user.id, role: 'BUYER' });
     const token = randomBytes(32).toString('hex');

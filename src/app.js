@@ -160,7 +160,8 @@ export function createApp({ db = defaultDb, logger = console } = {}) {
     if (error instanceof z.ZodError) return res.status(400).json({ error: { code: 'INVALID_REQUEST', message: 'Check the request parameters.', details: error.issues.map(({ path, message }) => ({ field: path.join('.'), message })) } });
     if (error.type === 'entity.too.large') return res.status(413).json({ error: { code: 'UPLOAD_TOO_LARGE', message: 'Upload chunk is too large.' } });
     if (error.type === 'entity.parse.failed') return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body must be valid JSON.' } });
-    logger.error(error);
+    // Log a category without request bodies, SQL parameters or uploaded evidence.
+    logger.error({name:error.name||'Error',code:typeof error.code==='string'?error.code:'INTERNAL_ERROR'},'Request failed');
     res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Unable to complete the request.' } });
   });
   return app;
