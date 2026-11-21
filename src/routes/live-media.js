@@ -1,3 +1,4 @@
+import { captureContentType } from "../lib/capture-content-type.js";
 import { mediaRange } from "../lib/media-range.js";
 import { Router, raw } from "express";
 import { z } from "zod";
@@ -25,7 +26,7 @@ const idInput = z.string().uuid();
 const inputSchema = z
   .object({
     id: idInput,
-    contentType: z.enum(["image/jpeg", "video/webm", "video/mp4"]),
+    contentType: captureContentType,
     sizeBytes: z
       .number()
       .int()
@@ -416,15 +417,13 @@ export function liveMediaRouter({ db }) {
       });
       return { code: 201, media, parts: [] };
     });
-    res
-      .status(result.code)
-      .json({
-        data: {
-          ...mediaView(result.media),
-          chunkSize: CHUNK_SIZE,
-          uploadedParts: result.parts,
-        },
-      });
+    res.status(result.code).json({
+      data: {
+        ...mediaView(result.media),
+        chunkSize: CHUNK_SIZE,
+        uploadedParts: result.parts,
+      },
+    });
   });
   router.put(
     "/products/:id/media/:mediaId/chunks/:index",

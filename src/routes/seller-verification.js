@@ -1,3 +1,4 @@
+import { normalizeCaptureContentType } from "../lib/capture-content-type.js";
 import rateLimit from "express-rate-limit";
 import { Router, raw } from "express";
 import { randomUUID, randomInt } from "node:crypto";
@@ -41,13 +42,16 @@ const uuid = z.string().uuid();
 
 const slotInput = z.enum(["identityPhoto", "selfieVideo", "businessDocument"]);
 
-const typeInput = z.enum([
-  "image/jpeg",
-  "image/png",
-  "application/pdf",
-  "video/webm",
-  "video/mp4",
-]);
+const typeInput = z.preprocess(
+  normalizeCaptureContentType,
+  z.enum(
+    ["image/jpeg", "image/png", "application/pdf", "video/webm", "video/mp4"],
+    {
+      error:
+        "This evidence format is not supported. Use a JPEG/PNG image, PDF document, or MP4/WebM recording.",
+    },
+  ),
+);
 
 const MIN_VIDEO_SECONDS = 5;
 const MAX_VIDEO_SECONDS = 20;
@@ -521,7 +525,7 @@ export function sellerVerificationRouter({ db }) {
         profileStatus: profile.verificationStatus,
         profileChanged: Boolean(
           row &&
-            row.profileSnapshot !== profileSnapshot(profile, req.account.name),
+          row.profileSnapshot !== profileSnapshot(profile, req.account.name),
         ),
         submission: submissionView(row),
         consentVersion: CONSENT_VERSION,

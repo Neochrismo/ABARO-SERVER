@@ -7,9 +7,10 @@ import {mkdir,mkdtemp,readdir,unlink,rmdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createApp} from '../src/app.js';
 import {db} from '../src/prisma/db.js';
+import {isolatedEmailDatabase} from './email-test-isolation.js';
 test('direct uploads, concurrent media limits and idempotent submission',async(t)=>{
  await mkdir('work',{recursive:true});const directory=await mkdtemp(join(process.cwd(),'work','direct-media-test-'));process.env.MEDIA_STORAGE_DIR=directory;
- const app=createApp(),origin='http://localhost:5173',users=[];const products=[];
+ const app=createApp({db:isolatedEmailDatabase(db)}),origin='http://localhost:5173',users=[];const products=[];
  const account=async()=>{const u=await db.orm.public.User.create({name:'Direct upload fixture',email:`direct-media-${randomUUID()}@example.invalid`,emailVerifiedAt:new Date(),passwordHash:'not-a-login-hash'});users.push(u.id);await db.orm.public.UserRole.create({userId:u.id,role:'BUYER'});const token=randomBytes(32).toString('hex');await db.orm.public.RefreshToken.create({userId:u.id,tokenHash:createHash('sha256').update(token).digest('hex'),expiresAt:new Date(Date.now()+600000)});return {...u,cookie:`nostra_session=${token}`};};
  const call=(u,method,path)=>request(app)[method](`/api/seller${path}`).set('Origin',origin).set('Cookie',u.cookie);
  const photo=(i)=>sharp({create:{width:128,height:128,channels:3,background:{r:i,g:90,b:110}}}).jpeg().toBuffer();
@@ -22,8 +23,11 @@ test('direct uploads, concurrent media limits and idempotent submission',async(t
   const catalogue=await db.orm.public.CatalogueProduct.where({slug:'food-crops-cereals-maize'}).include('subcategory').first();base={categoryId:catalogue.subcategory.categoryId,subcategoryId:catalogue.subcategoryId,catalogueProductId:catalogue.id,title:'Direct fixture maize',description:'A temporary direct upload listing.',price:'100',currency:'NGN',unit:'KG',stockQuantity:'10',minOrderQuantity:'1',originCountry:'NG',status:'DRAFT'};
   product=(await call(seller,'post','/products').send({...base,clientDraftId:randomUUID()}).expect(201)).body.data;products.push(product.id);
   await t.test('one request validates, stores and acknowledges a live photo; retries are idempotent',async()=>{
-   const bytes=await photo(250),meta=metadata(bytes,'image/jpeg');
+   const bytes=await photo(250),meta=metadata(bytes,'image/jpeg; charset=binary');
    const first=await direct(seller,product,bytes,meta).expect(200);assert.equal(first.body.data.status,'READY');
+   const resumed=await call(seller,'post',`/products/${product.id}/media`).send({...meta,contentType:'IMAGE/JPEG; charset=binary'}).expect(200);
+   assert.equal(resumed.body.data.status,'READY');
+   assert.equal((await db.orm.public.ProductMedia.where({id:meta.id}).first()).contentType,'image/jpeg');
    const mediaResponse=await call(seller,'get',`/products/${product.id}/media`).expect(200);assert.equal(mediaResponse.body.listing.id,product.id);assert.equal(mediaResponse.body.listing.reviewStatus,'DRAFT');
    await request(app).get(`/api/media/${meta.id}`).set('Cookie',seller.cookie).set('Range','bytes=0-99999999').expect(206);
    await request(app).get(`/api/media/${meta.id}`).set('Cookie',seller.cookie).set('Range','bytes=-20').expect(206);
@@ -45,7 +49,7 @@ test('direct uploads, concurrent media limits and idempotent submission',async(t
   await t.test('a lost submission response can be retried without changing the review version',async()=>{
    const p=(await call(seller,'post','/products').send({...base,clientDraftId:randomUUID()}).expect(201)).body.data;products.push(p.id);
    const images=await Promise.all([photo(30),photo(70),photo(90)]);const video=Buffer.concat([Buffer.from([0x1a,0x45,0xdf,0xa3]),Buffer.from('webm'),randomBytes(1000)]);
-   const ids=[];for(const [i,bytes] of [...images,video].entries()){const meta=metadata(bytes,i===3?'video/webm':'image/jpeg');ids.push(meta.id);await direct(seller,p,bytes,meta).expect(200);}
+   const ids=[];for(const [i,bytes] of [...images,video].entries()){const meta=metadata(bytes,i===3?'video/webm;codecs=vp8':'image/jpeg');ids.push(meta.id);await direct(seller,p,bytes,meta).expect(200);}
    const submitted=(await call(seller,'patch',`/products/${p.id}/status`).send({status:'ACTIVE'}).expect(200)).body.data;
    const retry=(await call(seller,'patch',`/products/${p.id}/status`).send({status:'ACTIVE'}).expect(200)).body.data;assert.equal(retry.updatedAt,submitted.updatedAt);assert.equal(retry.reviewStatus,'PENDING');
    await direct(seller,p,images[0],metadata(images[0],'image/jpeg')).expect(409);
