@@ -139,7 +139,7 @@ test("cloud deployment needs complete credentials and separate buckets, without 
       ...cloud,
       NODE_ENV: "production",
       DATABASE_URL: "postgresql://fixture:fixture@db.example/staging",
-      FRONTEND_ORIGINS: "https://abaro-staging.netlify.app",
+      FRONTEND_ORIGINS: "https://abarovia-preview.pages.dev",
       VERIFICATION_ENCRYPTION_KEY: "ab".repeat(32),
       PAYMENT_MODE: "disabled",
     }),
