@@ -4,7 +4,7 @@ import { randomUUID, randomBytes, createHash } from "node:crypto";
 import request from "supertest";
 import { createApp } from "../src/app.js";
 import { db } from "../src/prisma/db.js";
-import { verificationToken, processEmails } from "../src/lib/email.js";
+import { verificationToken, verificationCode, processEmails } from "../src/lib/email.js";
 process.env.EMAIL_TOKEN_KEY = randomBytes(32).toString("hex");
 
 // Creates one uniquely named test account and deletes only that account afterward.
@@ -107,7 +107,9 @@ test("registration and cookie sessions", async (t) => {
           row.message.to.includes(email),
         );
         assert(confirmation);
-        assert(confirmation.message.text.includes("#token=" + token));
+        assert(confirmation.message.html.includes("#token=" + token));
+        assert(confirmation.message.text.includes(verificationCode(record.id)));
+        assert(!confirmation.message.text.includes("#token="));
         await post("/resend-verification").send({ email }).expect(200);
         assert.equal(
           (await db.orm.public.EmailVerification.where({ userId }).all())

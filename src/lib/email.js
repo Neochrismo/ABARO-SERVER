@@ -2,6 +2,8 @@ import { createHash, createHmac, randomUUID } from "node:crypto";
 
 import { ShopError } from "./shop-settings.js";
 import { emailIdentity, validateEmailIdentities } from "./email-identities.js";
+import { and, or } from "@prisma/orm-postgres/orm-client";
+import { testNotificationsEnabled } from "./admin-recipients.js";
 
 // ==================================================
 // CONFIGURATION
@@ -187,11 +189,25 @@ export async function queueEmail(tx, { userId, eventKey, kind, payload = {} }) {
     fail("INVALID_EMAIL_PAYLOAD", "Invalid email payload.", 400);
   }
 
+  if (testNotificationsEnabled()) {
+    const recipient = await tx.orm.public.User.where({ id: userId })
+      .select("email")
+      .first();
+    if (!recipient?.email?.toLowerCase().endsWith(".invalid")) return null;
+  }
+
   return tx.orm.public.EmailOutbox.create({
     userId,
     eventKey,
     kind,
-    payload: JSON.stringify(payload),
+    payload: JSON.stringify({
+      ...payload,
+      ...(testNotificationsEnabled() ? { testDelivery: true } : {}),
+    }),
+    // Even an older hosted worker cannot pick up mail queued by these tests.
+    ...(testNotificationsEnabled()
+      ? { nextAttemptAt: new Date("2100-01-01T00:00:00Z") }
+      : {}),
   });
 }
 
@@ -329,13 +345,53 @@ export function emailContent(row, { origin, token, code } = {}) {
   );
 
   const href = safeHref(payload.href);
+  const alert =
+    payload.alert &&
+    typeof payload.alert === "object" &&
+    !Array.isArray(payload.alert)
+      ? payload.alert
+      : null;
+  const category = safeText(alert?.category, "Account update", 60);
+  const lines = alert
+    ? [
+        `Category: ${category}`,
+        `Priority: ${safeText(alert.severity, "Information", 60)}`,
+        "",
+        safeText(alert.summary, detail, 2500),
+        ...(alert.reference
+          ? ["", `Reference: ${safeText(alert.reference, "", 250)}`]
+          : []),
+        ...(alert.status ? [`Status: ${safeText(alert.status, "", 150)}`] : []),
+        ...(Number.isFinite(Date.parse(alert.occurredAt))
+          ? [
+              `Time (Africa/Lagos): ${new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "long" }).format(new Date(alert.occurredAt))}`,
+            ]
+          : []),
+        "",
+        `Next step: ${safeText(alert.action, "Open ABAROVIA to review this update.", 1000)}`,
+        "",
+        "Private messages, passwords, identity numbers and documents are not included in this email.",
+      ]
+    : [detail];
+  const escape = (value) =>
+    String(value).replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[char],
+    );
 
   return {
-    subject: `ABAROVIA: ${title}`,
+    subject: `ABAROVIA${alert ? " [" + category + "]" : ""}: ${title}`,
     text: [
       title,
       "",
-      detail,
+      ...lines,
       "",
       `${origin}${href}`,
       "",
@@ -344,6 +400,7 @@ export function emailContent(row, { origin, token, code } = {}) {
       "",
       "ABAROVIA Team",
     ].join("\n"),
+    html: `<div style="font-family:Arial,sans-serif;color:#183329;max-width:600px;margin:auto;padding:24px"><h1>${escape(title)}</h1>${lines.map((line) => (line ? "<p>" + escape(line) + "</p>" : "")).join("")}<p><a href="${escape(origin + href)}" style="display:inline-block;padding:12px 20px;background:#065f46;color:white;text-decoration:none;border-radius:6px">Open ABAROVIA</a></p><p>Never share your password or verification code.</p><p>ABAROVIA Team</p></div>`,
   };
 }
 
@@ -440,7 +497,14 @@ export async function processEmails(
 
   let query = db.orm.public.EmailOutbox.where((e) => e.sentAt.isNull())
     .where((e) => e.failedAt.isNull())
-    .where((e) => e.nextAttemptAt.lte(now));
+    .where((e) =>
+      send
+        ? or(
+            e.nextAttemptAt.lte(now),
+            and(e.attempts.eq(0), e.payload.ilike('%"testDelivery":true%')),
+          )
+        : e.nextAttemptAt.lte(now),
+    );
 
   if (userId) {
     query = query.where({
@@ -474,7 +538,12 @@ export async function processEmails(
         !row ||
         row.sentAt ||
         row.failedAt ||
-        new Date(row.nextAttemptAt) > new Date()
+        (new Date(row.nextAttemptAt) > new Date() &&
+          !(
+            send &&
+            row.attempts === 0 &&
+            parsePayload(row.payload)?.testDelivery === true
+          ))
       ) {
         return;
       }
@@ -482,6 +551,14 @@ export async function processEmails(
       processed++;
 
       const payload = parsePayload(row.payload);
+      // Test records can be delivered only through an explicitly injected sender.
+      if (payload?.testDelivery === true && !send) {
+        await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+          failedAt: new Date(),
+        });
+        failed++;
+        return;
+      }
 
       if (!payload) {
         await tx.orm.public.EmailOutbox.where({ id: row.id }).update({

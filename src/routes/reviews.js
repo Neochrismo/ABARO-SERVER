@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { alertAdministrators } from "../lib/admin-alerts.js";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
 
@@ -410,6 +411,17 @@ export function reviewsRouter({ db, origins }) {
         id,
         {},
       );
+      await alertAdministrators(tx, {
+        type: "USER_COMPLAINT",
+        title: "A user reported a public review",
+        summary:
+          "A user flagged a product or seller review for moderation. This is a content complaint, not a website failure or security incident.",
+        action:
+          "Open the review moderation queue, inspect the report and record a decision.",
+        reference: `Review ${id}; report ${report.id}`,
+        href: "/admin/reviews",
+        eventKey: "review-report:" + report.id,
+      });
 
       return {
         row: report,

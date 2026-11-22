@@ -1,4 +1,5 @@
 import {databaseReady} from './lib/readiness.js';
+import {operationalAlerts} from './lib/admin-alerts.js';
 import {discoveryRouter} from './routes/discovery.js';
 import {publicReviewsRouter,reviewsRouter,adminReviewsRouter} from './routes/reviews.js';
 import {orderPaymentsRouter,adminOrderPaymentsRouter} from './routes/order-payments.js';
@@ -59,6 +60,7 @@ export function createApp({ db = defaultDb, logger = console } = {}) {
   const origins = frontendOrigins();
   app.use(cors({ origin: origins, credentials: true }));
   app.use(cookieParser());
+  app.use('/api', operationalAlerts({db,logger}));
   app.use('/api',(_req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow');next();});
   app.use(express.json({ limit: '32kb' }));
 
@@ -161,7 +163,7 @@ export function createApp({ db = defaultDb, logger = console } = {}) {
     if (error.type === 'entity.too.large') return res.status(413).json({ error: { code: 'UPLOAD_TOO_LARGE', message: 'Upload chunk is too large.' } });
     if (error.type === 'entity.parse.failed') return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body must be valid JSON.' } });
     // Log a category without request bodies, SQL parameters or uploaded evidence.
-    logger.error({name:error.name||'Error',code:typeof error.code==='string'?error.code:'INTERNAL_ERROR'},'Request failed');
+    logger.error({name:error.name||'Error',code:typeof error.code==='string'?error.code:'INTERNAL_ERROR',requestId:res.locals.requestId},'Request failed');
     res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Unable to complete the request.' } });
   });
   return app;
