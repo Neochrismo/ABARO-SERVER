@@ -4,6 +4,7 @@ import { ShopError } from "./shop-settings.js";
 import { emailIdentity, validateEmailIdentities } from "./email-identities.js";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { testNotificationsEnabled } from "./admin-recipients.js";
+import { markEmailQueued } from "./request-work.js";
 
 // ==================================================
 // CONFIGURATION
@@ -196,7 +197,7 @@ export async function queueEmail(tx, { userId, eventKey, kind, payload = {} }) {
     if (!recipient?.email?.toLowerCase().endsWith(".invalid")) return null;
   }
 
-  return tx.orm.public.EmailOutbox.create({
+  const queued = await tx.orm.public.EmailOutbox.create({
     userId,
     eventKey,
     kind,
@@ -209,6 +210,8 @@ export async function queueEmail(tx, { userId, eventKey, kind, payload = {} }) {
       ? { nextAttemptAt: new Date("2100-01-01T00:00:00Z") }
       : {}),
   });
+  markEmailQueued();
+  return queued;
 }
 
 // ==================================================

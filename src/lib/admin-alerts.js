@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { adminRecipients } from "./admin-recipients.js";
 import { notify } from "./notifications.js";
 import { isUniqueError } from "../middleware/session.js";
+import { readCaches } from "./read-cache.js";
 
 export async function alertAdministrators(
   db,
@@ -42,6 +43,7 @@ export function createOperationalReporter({
   db,
   logger = console,
   now = () => Date.now(),
+  onQueued = () => {},
 }) {
   const windows = new Map();
   const windowMs = 15 * 60 * 1000;
@@ -99,6 +101,8 @@ export function createOperationalReporter({
           eventKey: "operational:" + key,
         }),
       );
+      readCaches(db).unread.clear();
+      onQueued();
     } catch (error) {
       if (!isUniqueError(error)) {
         state.sent = false;
@@ -112,8 +116,8 @@ export function createOperationalReporter({
   };
 }
 
-export function operationalAlerts({ db, logger }) {
-  const report = createOperationalReporter({ db, logger });
+export function operationalAlerts({ db, logger, onQueued }) {
+  const report = createOperationalReporter({ db, logger, onQueued });
   return (req, res, next) => {
     const path = req.originalUrl.split("?")[0];
     const requestId = randomUUID();

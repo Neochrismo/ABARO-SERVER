@@ -1,5 +1,6 @@
 import {databaseReady} from './lib/readiness.js';
 import {operationalAlerts} from './lib/admin-alerts.js';
+import {readCaches,afterSuccessfulMutation} from './lib/read-cache.js';
 import {discoveryRouter} from './routes/discovery.js';
 import {publicReviewsRouter,reviewsRouter,adminReviewsRouter} from './routes/reviews.js';
 import {orderPaymentsRouter,adminOrderPaymentsRouter} from './routes/order-payments.js';
@@ -49,7 +50,7 @@ function subtractQuantity(stock, reserved) {
   return `${amount / 1000n}${fraction ? `.${fraction}` : ''}`;
 }
 
-export function createApp({ db = defaultDb, logger = console } = {}) {
+export function createApp({ db = defaultDb, logger = console, onMutation } = {}) {
   const app = express();
   app.disable('x-powered-by');
   if(process.env.TRUST_PROXY_HOPS!==undefined){
@@ -60,7 +61,8 @@ export function createApp({ db = defaultDb, logger = console } = {}) {
   const origins = frontendOrigins();
   app.use(cors({ origin: origins, credentials: true }));
   app.use(cookieParser());
-  app.use('/api', operationalAlerts({db,logger}));
+  app.use('/api',afterSuccessfulMutation({db,onMutation}));
+  app.use('/api', operationalAlerts({db,logger,onQueued:onMutation}));
   app.use('/api',(_req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow');next();});
   app.use(express.json({ limit: '32kb' }));
 
@@ -98,16 +100,24 @@ export function createApp({ db = defaultDb, logger = console } = {}) {
   });
 
   app.get('/api/categories', async (_req, res) => {
+    let fromDatabase=false;
+    const result=await readCaches(db).catalogue.get('categories',async()=>{
+    fromDatabase=true;
     const data = await db.orm.public.Category.select(...categoryFields)
       .orderBy([(c) => c.sortOrder.asc(), (c) => c.slug.asc()])
       .include('subcategories', (s) => s.select(...subcategoryFields).orderBy([(s) => s.sortOrder.asc(), (s) => s.slug.asc()]))
       .all();
-    res.json({ data });
+    return {data};
+    },300000);
+    res.set({'Cache-Control':'no-store','X-Data-Cache':fromDatabase?'MISS':'HIT'}).json(result);
   });
 
   app.get('/api/catalogue-products', async (req, res) => {
     const input = catalogueQuery.parse(req.query);
     const { page, limit, category, subcategory, q } = input;
+    let fromDatabase=false;
+    const result=await readCaches(db).catalogue.get('products:'+JSON.stringify(input),async()=>{
+    fromDatabase=true;
     let query = db.orm.public.CatalogueProduct;
     if (category) query = query.where((p) => p.subcategory.some((s) => s.category.some((c) => c.slug.eq(category))));
     if (subcategory) query = query.where((p) => p.subcategory.some((s) => s.slug.eq(subcategory)));
@@ -129,7 +139,9 @@ export function createApp({ db = defaultDb, logger = console } = {}) {
         .orderBy([(p) => p.name.asc(), (p) => p.id.asc()]).limit(limit).offset((page - 1) * limit).all(),
       query.aggregate((a) => ({ total: a.count() })),
     ]);
-    res.json({ data: data.map(({ listings, ...product }) => ({ ...product, listingImage: listings?.[0]?.media?.[0] ? `/api/media/${listings[0].media[0].id}` : null })), pagination: metadata(page, limit, totals.total) });
+    return { data: data.map(({ listings, ...product }) => ({ ...product, listingImage: listings?.[0]?.media?.[0] ? `/api/media/${listings[0].media[0].id}` : null })), pagination: metadata(page, limit, totals.total) };
+    },30000);
+    res.set({'Cache-Control':'no-store','X-Data-Cache':fromDatabase?'MISS':'HIT'}).json(result);
   });
 
   app.get('/api/catalogue-products/:slug', async (req, res) => {
