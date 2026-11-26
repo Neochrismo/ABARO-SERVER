@@ -155,7 +155,7 @@ export function createApp({ db = defaultDb, logger = console, onMutation } = {})
       .where((p) => p.seller.some((s) => s.isActive.eq(true)))
       .where((p) => p.seller.some((s) => s.sellerProfile.some((profile) => and(profile.deletedAt.isNull(), profile.verificationStatus.eq('VERIFIED'),profile.dashboardEnabled.eq(true))))).where((p) => p.stockQuantity.gt(p.reservedQuantity));
     const [offers, totals] = await Promise.all([
-      query.select('deliveryMode','id', 'title', 'slug', 'description', 'grade', 'price', 'currency', 'unit', 'unitLabel', 'minOrderQuantity', 'stockQuantity', 'reservedQuantity', 'images', 'originCountry', 'originState', 'originLga', 'averageRating', 'ratingCount')
+      query.select('shippingDetails','deliveryMode','id', 'title', 'slug', 'description', 'grade', 'price', 'currency', 'unit', 'unitLabel', 'minOrderQuantity', 'stockQuantity', 'reservedQuantity', 'images', 'originCountry', 'originState', 'originLga', 'averageRating', 'ratingCount')
         .include('seller', (s) => s.select('id').include('sellerProfile', (p) => p.select('displayName', 'slug', 'logoUrl', 'country', 'state', 'ratingAvg', 'ratingCount', 'verificationStatus')))
         .include('media', (m) => m.where({ status: 'READY', captureSource: 'CAMERA' }).select('id','mediaType','contentType','capturedAt','durationSeconds').orderBy((m) => m.createdAt.asc()))
         .orderBy([(p) => p.createdAt.desc(), (p) => p.id.asc()]).limit(limit).offset((page - 1) * limit).all(),

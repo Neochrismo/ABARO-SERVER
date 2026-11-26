@@ -1,3 +1,12 @@
+import {
+  lockProviderCapacity,
+  coordinatesInput,
+  shipmentFor,
+  priceShipment,
+  activeReservations,
+  optionSignature,
+  readRateCard,
+} from "./shipment.js";
 
 import { z } from "zod";
 import { ShopError } from "./shop-settings.js";
@@ -7,19 +16,29 @@ import { cents, decimal, digest } from "./commerce.js";
 // VALIDATION
 // --------------------------------------------------
 
-export const destinationInput = z.object({
-  country: z.string().trim().toUpperCase()
-    .regex(/^[A-Z]{2}$/),
-  region: z.string().trim().min(1).max(100),
-  city: z.string().trim().min(1).max(100),
-}).strict();
+export const destinationInput = z
+  .object({
+    coordinates: coordinatesInput.optional(),
+    country: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}$/),
+    region: z.string().trim().min(1).max(100),
+    city: z.string().trim().min(1).max(100),
+  })
+  .strict();
 
-export const pickupInput = destinationInput.extend({
-  address: z.string().trim().min(5).max(250),
-  contactName: z.string().trim().min(2).max(100),
-  contactPhone: z.string().trim()
-    .regex(/^\+?[0-9 ()-]{7,25}$/),
-}).strict();
+export const pickupInput = destinationInput
+  .extend({
+    address: z.string().trim().min(5).max(250),
+    contactName: z.string().trim().min(2).max(100),
+    contactPhone: z
+      .string()
+      .trim()
+      .regex(/^\+?[0-9 ()-]{7,25}$/),
+  })
+  .strict();
 
 const fail = (code, message, status = 409) => {
   throw new ShopError(code, message, status);
@@ -33,6 +52,7 @@ const fold = (value) =>
     .toLowerCase();
 
 export const normalizedDestination = (value) => ({
+  ...(value.coordinates ? { coordinates: value.coordinates } : {}),
   country: String(value.country).toUpperCase(),
   region: fold(value.region),
   city: fold(value.city),
@@ -41,10 +61,8 @@ export const normalizedDestination = (value) => ({
 export function matchesDestination(option, destination) {
   return (
     option.country === destination.country.toUpperCase() &&
-    (!option.region ||
-      fold(option.region) === fold(destination.region)) &&
-    (!option.city ||
-      fold(option.city) === fold(destination.city))
+    (!option.region || fold(option.region) === fold(destination.region)) &&
+    (!option.city || fold(option.city) === fold(destination.city))
   );
 }
 
@@ -53,6 +71,8 @@ export function matchesDestination(option, destination) {
 // --------------------------------------------------
 
 export const deliveryFields = [
+  "estimatedMinutesMin",
+  "estimatedMinutesMax",
   "id",
   "profileId",
   "name",
@@ -68,6 +88,9 @@ export const deliveryFields = [
 ];
 
 export const routeFields = [
+  "rateCard",
+  "estimatedMinutesMin",
+  "estimatedMinutesMax",
   "id",
   "providerId",
   "originCountry",
@@ -104,6 +127,8 @@ export function deliverySnapshot(row) {
     city: row.city,
     currency: row.currency,
     fee: decimal(cents(row.fee), 2),
+    estimatedMinutesMin: row.estimatedMinutesMin ?? row.estimatedDaysMin * 1440,
+    estimatedMinutesMax: row.estimatedMinutesMax ?? row.estimatedDaysMax * 1440,
     estimatedDaysMin: row.estimatedDaysMin,
     estimatedDaysMax: row.estimatedDaysMax,
     version: new Date(row.updatedAt).toISOString(),
@@ -112,9 +137,7 @@ export function deliverySnapshot(row) {
 
 export function pickupOf(profile) {
   try {
-    const value = JSON.parse(
-      profile?.pickupLocation || "null"
-    );
+    const value = JSON.parse(profile?.pickupLocation || "null");
 
     const result = pickupInput.safeParse(value);
 
@@ -144,8 +167,8 @@ export function routeMatches(area, pickup, destination) {
         region: area.originRegion,
         city: area.originCity,
       },
-      pickup
-    )
+      pickup,
+    ),
   );
 }
 
@@ -156,10 +179,10 @@ export function providerOption(area, provider) {
     method: "BUYER_SELECTED_LOGISTICS",
     providerId: provider.id,
     providerName: provider.displayName,
+    providerRatingAvg: provider.ratingAvg,
+    providerRatingCount: provider.ratingCount,
     name: provider.displayName,
-    providerVersion: new Date(
-      provider.updatedAt
-    ).toISOString(),
+    providerVersion: new Date(provider.updatedAt).toISOString(),
     originCountry: area.originCountry,
     originRegion: area.originRegion,
     originCity: area.originCity,
@@ -170,17 +193,18 @@ export async function providerChoices(
   db,
   pickup,
   destination,
-  currency
+  currency,
+  shipment,
+  pendingReservations = [],
 ) {
-  if (!pickup) return [];
+  if (!pickup || !shipment?.ready) return [];
 
-  const rows = await db.orm.public.LogisticsServiceArea
-    .where({
-      isActive: true,
-      country: destination.country,
-      originCountry: pickup.country,
-      currency,
-    })
+  const rows = await db.orm.public.LogisticsServiceArea.where({
+    isActive: true,
+    country: destination.country,
+    originCountry: pickup.country,
+    currency,
+  })
     .select(...routeFields)
     .include("provider", (p) =>
       p
@@ -188,19 +212,26 @@ export async function providerChoices(
           "id",
           "userId",
           "displayName",
+          "ratingAvg",
+          "ratingCount",
           "verificationStatus",
           "dashboardEnabled",
           "isActive",
-          "updatedAt"
+          "updatedAt",
         )
-        .include("user", (u) =>
-          u.select("isActive")
-        )
+        .include("user", (u) => u.select("isActive")),
     )
     .all();
 
-  return rows
-    .filter((area) => {
+  const choices = [];
+  const loads = new Map();
+  const fleets = new Map();
+  for (const area of rows) {
+    if (!loads.has(area.providerId))
+      loads.set(area.providerId, await activeReservations(db, area.providerId));
+  }
+  for (const area of rows) {
+    const allowed = ((area) => {
       const provider = area.provider;
 
       return (
@@ -211,15 +242,51 @@ export async function providerChoices(
         provider.verificationStatus === "VERIFIED" &&
         routeMatches(area, pickup, destination)
       );
-    })
-    .map((area) =>
-      providerOption(area, area.provider)
+    })(area);
+    if (
+      !allowed ||
+      (shipment.urgent &&
+        (area.estimatedMinutesMax ?? area.estimatedDaysMax * 1440) > 1440)
     )
-    .sort(
-      (a, b) =>
-        Number(a.fee) - Number(b.fee) ||
-        a.optionId.localeCompare(b.optionId)
+      continue;
+    const reservations = [
+      ...loads.get(area.providerId),
+      ...pendingReservations.filter((r) => r.providerId === area.providerId),
+    ];
+    const routeFleet = readRateCard(area.rateCard)?.vehicles || [];
+    if (
+      reservations.some(
+        (load) => !routeFleet.some((v) => v.id === load.vehicle?.id),
+      ) &&
+      !fleets.has(area.providerId)
+    ) {
+      const fleetAreas = await db.orm.public.LogisticsServiceArea.where({
+        providerId: area.providerId,
+        isActive: true,
+      })
+        .select("rateCard")
+        .all();
+      fleets.set(
+        area.providerId,
+        fleetAreas.flatMap((a) => readRateCard(a.rateCard)?.vehicles || []),
+      );
+    }
+    const priced = priceShipment(
+      area.rateCard,
+      shipment,
+      pickup,
+      destination,
+      reservations,
+      area.id,
+      fleets.get(area.providerId),
     );
+    if (priced)
+      choices.push({ ...providerOption(area, area.provider), ...priced });
+  }
+  return choices.sort(
+    (a, b) =>
+      Number(a.fee) - Number(b.fee) || a.optionId.localeCompare(b.optionId),
+  );
 }
 
 // --------------------------------------------------
@@ -227,9 +294,7 @@ export async function providerChoices(
 // --------------------------------------------------
 
 function sellerItems(items, sellerId) {
-  return items.filter(
-    (item) => item.sellerId === sellerId
-  );
+  return items.filter((item) => item.sellerId === sellerId);
 }
 
 function sellerDeliveryAllowed(items, sellerId) {
@@ -237,33 +302,19 @@ function sellerDeliveryAllowed(items, sellerId) {
 
   return (
     lines.length > 0 &&
-    lines.every(
-      (item) =>
-        item.deliveryMode !== "PLATFORM_OPTIONS"
-    )
+    lines.every((item) => item.deliveryMode !== "PLATFORM_OPTIONS")
   );
 }
 
 function requireCartCurrency(items) {
   if (!Array.isArray(items) || items.length === 0) {
-    fail(
-      "EMPTY_DELIVERY",
-      "There are no items requiring delivery.",
-      400
-    );
+    fail("EMPTY_DELIVERY", "There are no items requiring delivery.", 400);
   }
 
   const currency = items[0].currency;
 
-  if (
-    !currency ||
-    items.some((item) => item.currency !== currency)
-  ) {
-    fail(
-      "CURRENCY_MISMATCH",
-      "All items must use the same currency.",
-      409
-    );
+  if (!currency || items.some((item) => item.currency !== currency)) {
+    fail("CURRENCY_MISMATCH", "All items must use the same currency.", 409);
   }
 
   return currency;
@@ -273,58 +324,38 @@ function requireCartCurrency(items) {
 // AVAILABLE DELIVERY CHOICES
 // --------------------------------------------------
 
-export async function deliveryChoices(
-  db,
-  items,
-  destination
-) {
+export async function deliveryChoices(db, items, destination) {
   const currency = requireCartCurrency(items);
-  const area = normalizedDestination(
-    destinationInput.parse(destination)
-  );
+  const area = normalizedDestination(destinationInput.parse(destination));
 
   const groups = [];
 
-  const sellers = [
-    ...new Set(items.map((item) => item.sellerId)),
-  ].sort();
+  const sellers = [...new Set(items.map((item) => item.sellerId))].sort();
 
   for (const sellerId of sellers) {
-    const profile = await db.orm.public.SellerProfile
-      .where({ sellerId })
-      .select(
-        "id",
-        "displayName",
-        "pickupLocation"
-      )
+    const profile = await db.orm.public.SellerProfile.where({ sellerId })
+      .select("id", "displayName", "pickupLocation")
       .first();
 
     const pickup = pickupOf(profile);
 
-    const allowSellerDelivery =
-      sellerDeliveryAllowed(items, sellerId);
+    const allowSellerDelivery = sellerDeliveryAllowed(items, sellerId);
 
     const rows =
       profile && allowSellerDelivery
-        ? await db.orm.public.SellerDeliveryOption
-            .where({
-              profileId: profile.id,
-              isActive: true,
-              country: area.country,
-              currency,
-            })
+        ? await db.orm.public.SellerDeliveryOption.where({
+            profileId: profile.id,
+            isActive: true,
+            country: area.country,
+            currency,
+          })
             .select(...deliveryFields)
-            .orderBy([
-              (o) => o.fee.asc(),
-              (o) => o.id.asc(),
-            ])
+            .orderBy([(o) => o.fee.asc(), (o) => o.id.asc()])
             .all()
         : [];
 
     const options = rows
-      .filter((row) =>
-        matchesDestination(row, area)
-      )
+      .filter((row) => matchesDestination(row, area))
       .map((row) => ({
         ...deliverySnapshot(row),
         method: "SELLER_DELIVERY",
@@ -334,7 +365,8 @@ export async function deliveryChoices(
       db,
       pickup,
       area,
-      currency
+      currency,
+      shipmentFor(sellerItems(items, sellerId)),
     );
 
     options.push(...providers);
@@ -347,19 +379,16 @@ export async function deliveryChoices(
       fee: "0.00",
     });
 
-    const seller = items.find(
-      (item) => item.sellerId === sellerId
-    );
+    const seller = items.find((item) => item.sellerId === sellerId);
 
     groups.push({
       sellerId,
       sellerName: seller.sellerName,
       pickup: pickup
-        ? normalizedDestination(pickup)
+        ? { country: pickup.country, region: pickup.region, city: pickup.city }
         : null,
-      pickupVersion: pickup
-        ? digest(pickup)
-        : null,
+      pickupVersion: pickup ? digest(pickup) : null,
+      shipment: shipmentFor(sellerItems(items, sellerId)),
       options,
     });
   }
@@ -379,12 +408,12 @@ export async function validateDeliverySelections(
   quote,
   items,
   selections,
-  shipping
+  shipping,
 ) {
   if (!quote.deliveryPayload) {
     fail(
       "DELIVERY_REVIEW_REQUIRED",
-      "Review delivery options before placing your order."
+      "Review delivery options before placing your order.",
     );
   }
 
@@ -393,7 +422,7 @@ export async function validateDeliverySelections(
   if (currency !== quote.currency) {
     fail(
       "CURRENCY_MISMATCH",
-      "The cart currency changed. Review checkout again."
+      "The cart currency changed. Review checkout again.",
     );
   }
 
@@ -404,56 +433,48 @@ export async function validateDeliverySelections(
   } catch {
     fail(
       "DELIVERY_REVIEW_REQUIRED",
-      "The delivery quote is invalid. Review delivery again."
+      "The delivery quote is invalid. Review delivery again.",
     );
   }
 
-  if (
-    !payload ||
-    !Array.isArray(payload.groups) ||
-    !payload.destination
-  ) {
-    fail(
-      "DELIVERY_REVIEW_REQUIRED",
-      "The delivery quote is incomplete."
-    );
+  if (!payload || !Array.isArray(payload.groups) || !payload.destination) {
+    fail("DELIVERY_REVIEW_REQUIRED", "The delivery quote is incomplete.");
   }
 
   const destination = normalizedDestination({
     country: shipping.shippingCountry,
     region: shipping.shippingRegion,
     city: shipping.shippingCity,
+    ...(shipping.shippingLatitude != null
+      ? {
+          coordinates: {
+            latitude: shipping.shippingLatitude,
+            longitude: shipping.shippingLongitude,
+          },
+        }
+      : {}),
   });
 
-  if (
-    digest(destination) !==
-    digest(payload.destination)
-  ) {
+  if (digest(destination) !== digest(payload.destination)) {
     fail(
       "DELIVERY_ADDRESS_CHANGED",
-      "Your delivery area changed. Review delivery again."
+      "Your delivery area changed. Review delivery again.",
     );
   }
 
-  const sellers = [
-    ...new Set(items.map((item) => item.sellerId)),
-  ].sort();
+  const sellers = [...new Set(items.map((item) => item.sellerId))].sort();
 
   if (
     !Array.isArray(selections) ||
     selections.length !== sellers.length ||
-    new Set(
-      selections.map((selection) => selection.sellerId)
-    ).size !== sellers.length ||
-    selections.some(
-      (selection) =>
-        !sellers.includes(selection.sellerId)
-    )
+    new Set(selections.map((selection) => selection.sellerId)).size !==
+      sellers.length ||
+    selections.some((selection) => !sellers.includes(selection.sellerId))
   ) {
     fail(
       "DELIVERY_SELECTION_REQUIRED",
       "Choose exactly one delivery option for each seller.",
-      400
+      400,
     );
   }
 
@@ -469,7 +490,7 @@ export async function validateDeliverySelections(
     ) {
       fail(
         "DELIVERY_REVIEW_REQUIRED",
-        "The delivery quote is inconsistent. Review delivery again."
+        "The delivery quote is inconsistent. Review delivery again.",
       );
     }
 
@@ -479,7 +500,7 @@ export async function validateDeliverySelections(
   if (groups.size !== sellers.length) {
     fail(
       "DELIVERY_REVIEW_REQUIRED",
-      "The delivery quote does not match the cart."
+      "The delivery quote does not match the cart.",
     );
   }
 
@@ -487,25 +508,21 @@ export async function validateDeliverySelections(
     const group = groups.get(choice.sellerId);
 
     const matches = group.options.filter(
-      (option) =>
-        option.optionId === choice.optionId
+      (option) => option.optionId === choice.optionId,
     );
 
     if (matches.length !== 1) {
       fail(
         "DELIVERY_SELECTION_INVALID",
         "Choose a delivery option from the reviewed quote.",
-        400
+        400,
       );
     }
 
     const expected = matches[0];
 
     if (expected.currency !== quote.currency) {
-      fail(
-        "DELIVERY_CHANGED",
-        "The delivery currency changed."
-      );
+      fail("DELIVERY_CHANGED", "The delivery currency changed.");
     }
 
     choices.set(choice.sellerId, {
@@ -517,41 +534,15 @@ export async function validateDeliverySelections(
 
   // Lock logistics providers and their rate rows
   // in a stable order to reduce deadlock risk.
-  const providerOptions = [
-    ...choices.values(),
-  ]
+  const providerOptions = [...choices.values()]
     .map((entry) => entry.expected)
-    .filter(
-      (option) =>
-        option.method ===
-        "BUYER_SELECTED_LOGISTICS"
-    );
+    .filter((option) => option.method === "BUYER_SELECTED_LOGISTICS");
 
   const providerIds = [
-    ...new Set(
-      providerOptions.map(
-        (option) => option.providerId
-      )
-    ),
+    ...new Set(providerOptions.map((option) => option.providerId)),
   ].sort();
 
-  for (const id of providerIds) {
-    const provider = await tx.orm.public.LogisticsProvider
-      .where({ id })
-      .first();
-
-    if (provider) {
-      await tx.orm.public.User
-        .where({ id: provider.userId })
-        .forNoKeyUpdate()
-        .first();
-    }
-
-    await tx.orm.public.LogisticsProvider
-      .where({ id })
-      .forNoKeyUpdate()
-      .first();
-  }
+  await lockProviderCapacity(tx, providerIds);
 
   const routeIds = [
     ...new Set(
@@ -563,40 +554,30 @@ export async function validateDeliverySelections(
           fail(
             "DELIVERY_SELECTION_INVALID",
             "Invalid logistics provider option.",
-            400
+            400,
           );
         }
 
-        return option.optionId.slice(
-          "provider:".length
-        );
-      })
+        return option.optionId.slice("provider:".length);
+      }),
     ),
   ].sort();
 
   for (const id of routeIds) {
-    await tx.orm.public.LogisticsServiceArea
-      .where({ id })
+    await tx.orm.public.LogisticsServiceArea.where({ id })
       .forNoKeyUpdate()
       .first();
   }
 
   const selected = {};
+  const pendingReservations = [];
   let total = 0n;
 
   for (const sellerId of sellers) {
-    const {
-      choice,
-      group,
-      expected,
-    } = choices.get(sellerId);
+    const { choice, group, expected } = choices.get(sellerId);
 
-    const profile = await tx.orm.public.SellerProfile
-      .where({ sellerId })
-      .select(
-        "id",
-        "pickupLocation"
-      )
+    const profile = await tx.orm.public.SellerProfile.where({ sellerId })
+      .select("id", "pickupLocation")
       .first();
 
     let snapshot;
@@ -605,15 +586,12 @@ export async function validateDeliverySelections(
     // DIRECT ARRANGEMENT
     // ----------------------------------------------
 
-    if (
-      expected.method ===
-      "DIRECT_ARRANGEMENT"
-    ) {
+    if (expected.method === "DIRECT_ARRANGEMENT") {
       if (expected.optionId !== "direct") {
         fail(
           "DELIVERY_SELECTION_INVALID",
           "Invalid direct delivery arrangement.",
-          400
+          400,
         );
       }
 
@@ -621,7 +599,7 @@ export async function validateDeliverySelections(
         fail(
           "DELIVERY_AGREEMENT_REQUIRED",
           "Confirm that delivery will be arranged directly with the seller.",
-          400
+          400,
         );
       }
 
@@ -629,31 +607,21 @@ export async function validateDeliverySelections(
         ...expected,
         destination,
         deliveryCostAgreed: true,
-        agreementConfirmation:
-          "BUYER_DECLARATION",
-        agreementConfirmedAt:
-          new Date().toISOString(),
+        agreementConfirmation: "BUYER_DECLARATION",
+        agreementConfirmedAt: new Date().toISOString(),
       };
     }
 
     // ----------------------------------------------
     // LOGISTICS PROVIDER
     // ----------------------------------------------
-
-    else if (
-      expected.method ===
-      "BUYER_SELECTED_LOGISTICS"
-    ) {
+    else if (expected.method === "BUYER_SELECTED_LOGISTICS") {
       const pickup = pickupOf(profile);
 
-      if (
-        !pickup ||
-        digest(pickup) !==
-          group.pickupVersion
-      ) {
+      if (!pickup || digest(pickup) !== group.pickupVersion) {
         fail(
           "PICKUP_CHANGED",
-          "The seller pickup location changed. Review delivery again."
+          "The seller pickup location changed. Review delivery again.",
         );
       }
 
@@ -661,27 +629,25 @@ export async function validateDeliverySelections(
         tx,
         pickup,
         destination,
-        quote.currency
+        quote.currency,
+        shipmentFor(sellerItems(items, sellerId)),
+        pendingReservations,
       );
 
       const current = options.find(
-        (option) =>
-          option.optionId === choice.optionId
+        (option) => option.optionId === choice.optionId,
       );
 
-      if (
-        !current ||
-        digest(current) !==
-          digest(expected)
-      ) {
+      if (!current || optionSignature(current) !== optionSignature(expected)) {
         fail(
           "DELIVERY_CHANGED",
-          "The logistics provider changed its availability or rates. Review delivery again."
+          "The logistics provider changed its availability or rates. Review delivery again.",
         );
       }
 
+      pendingReservations.push(current);
       snapshot = {
-        ...expected,
+        ...current,
         destination,
         pickup,
       };
@@ -690,30 +656,21 @@ export async function validateDeliverySelections(
     // ----------------------------------------------
     // SELLER DELIVERY
     // ----------------------------------------------
-
-    else if (
-      expected.method ===
-      "SELLER_DELIVERY"
-    ) {
-      if (
-        !profile ||
-        !sellerDeliveryAllowed(items, sellerId)
-      ) {
+    else if (expected.method === "SELLER_DELIVERY") {
+      if (!profile || !sellerDeliveryAllowed(items, sellerId)) {
         fail(
           "DELIVERY_CHANGED",
-          "Seller delivery is no longer available. Review delivery again."
+          "Seller delivery is no longer available. Review delivery again.",
         );
       }
 
-      const current =
-        await tx.orm.public.SellerDeliveryOption
-          .where({
-            id: choice.optionId,
-            profileId: profile.id,
-            isActive: true,
-          })
-          .select(...deliveryFields)
-          .first();
+      const current = await tx.orm.public.SellerDeliveryOption.where({
+        id: choice.optionId,
+        profileId: profile.id,
+        isActive: true,
+      })
+        .select(...deliveryFields)
+        .first();
 
       const candidate = current
         ? {
@@ -724,16 +681,13 @@ export async function validateDeliverySelections(
 
       if (
         !current ||
-        !matchesDestination(
-          current,
-          destination
-        ) ||
+        !matchesDestination(current, destination) ||
         current.currency !== quote.currency ||
         digest(candidate) !== digest(expected)
       ) {
         fail(
           "DELIVERY_CHANGED",
-          "The seller changed their delivery service or price. Review delivery again."
+          "The seller changed their delivery service or price. Review delivery again.",
         );
       }
 
@@ -747,39 +701,26 @@ export async function validateDeliverySelections(
     // ----------------------------------------------
     // UNKNOWN METHOD
     // ----------------------------------------------
-
     else {
-      fail(
-        "DELIVERY_SELECTION_INVALID",
-        "Unsupported delivery method.",
-        400
-      );
+      fail("DELIVERY_SELECTION_INVALID", "Unsupported delivery method.", 400);
     }
 
     const fee = cents(snapshot.fee);
 
     if (fee < 0n) {
-      fail(
-        "INVALID_DELIVERY_FEE",
-        "Delivery fees cannot be negative.",
-        409
-      );
+      fail("INVALID_DELIVERY_FEE", "Delivery fees cannot be negative.", 409);
     }
 
     selected[sellerId] = snapshot;
     total += fee;
   }
 
-  const orderTotal =
-    cents(quote.subtotal) + total;
+  const orderTotal = cents(quote.subtotal) + total;
 
-  if (
-    orderTotal < 0n ||
-    orderTotal > 999999999999n
-  ) {
+  if (orderTotal < 0n || orderTotal > 999999999999n) {
     fail(
       "ORDER_LIMIT",
-      "The order including delivery exceeds the supported amount."
+      "The order including delivery exceeds the supported amount.",
     );
   }
 

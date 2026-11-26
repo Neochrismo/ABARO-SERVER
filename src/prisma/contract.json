@@ -6436,6 +6436,20 @@
                   "kind": "scalar"
                 }
               },
+              "estimatedMinutesMax": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "estimatedMinutesMin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "fee": {
                 "nullable": true,
                 "type": {
@@ -6484,6 +6498,13 @@
               },
               "providerId": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rateCard": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -6548,6 +6569,12 @@
                 "estimatedDaysMin": {
                   "column": "estimatedDaysMin"
                 },
+                "estimatedMinutesMax": {
+                  "column": "estimatedMinutesMax"
+                },
+                "estimatedMinutesMin": {
+                  "column": "estimatedMinutesMin"
+                },
                 "fee": {
                   "column": "fee"
                 },
@@ -6568,6 +6595,9 @@
                 },
                 "providerId": {
                   "column": "providerId"
+                },
+                "rateCard": {
+                  "column": "rateCard"
                 },
                 "region": {
                   "column": "region"
@@ -8163,6 +8193,13 @@
                   "kind": "scalar"
                 }
               },
+              "shippingDetails": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "sku": {
                 "nullable": true,
                 "type": {
@@ -8493,6 +8530,9 @@
                 "sellerId": {
                   "column": "sellerId"
                 },
+                "shippingDetails": {
+                  "column": "shippingDetails"
+                },
                 "sku": {
                   "column": "sku"
                 },
@@ -8572,6 +8612,20 @@
                 }
               },
               "estimatedDaysMin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "estimatedMinutesMax": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "estimatedMinutesMin": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -8671,6 +8725,12 @@
                 },
                 "estimatedDaysMin": {
                   "column": "estimatedDaysMin"
+                },
+                "estimatedMinutesMax": {
+                  "column": "estimatedMinutesMax"
+                },
+                "estimatedMinutesMin": {
+                  "column": "estimatedMinutesMin"
                 },
                 "feePerProductUnit": {
                   "column": "feePerProductUnit"
@@ -9725,6 +9785,20 @@
                   "kind": "scalar"
                 }
               },
+              "estimatedMinutesMax": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "estimatedMinutesMin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "fee": {
                 "nullable": false,
                 "type": {
@@ -9819,6 +9893,12 @@
                 },
                 "estimatedDaysMin": {
                   "column": "estimatedDaysMin"
+                },
+                "estimatedMinutesMax": {
+                  "column": "estimatedMinutesMax"
+                },
+                "estimatedMinutesMin": {
+                  "column": "estimatedMinutesMin"
                 },
                 "fee": {
                   "column": "fee"
@@ -15220,6 +15300,15 @@
               "indexes": [
                 {
                   "columns": [
+                    "logisticsProviderId",
+                    "bookingStatus"
+                  ],
+                  "name": "DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a",
+                  "prefix": "DeliveryPlan_logisticsProviderId_bookingStatus_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "logisticsProviderId"
                   ],
                   "name": "DeliveryPlan_logisticsProviderId_idx_ed94dd6a",
@@ -18757,6 +18846,11 @@
                   "expression": "(\"estimatedDaysMin\" IS NULL OR \"estimatedDaysMin\" > 0) AND (\"estimatedDaysMax\" IS NULL OR \"estimatedDaysMax\" > 0) AND (\"estimatedDaysMin\" IS NULL OR \"estimatedDaysMax\" IS NULL OR \"estimatedDaysMax\" >= \"estimatedDaysMin\")",
                   "name": "logistics_service_estimate_valid_d23c023d",
                   "prefix": "logistics_service_estimate_valid"
+                },
+                {
+                  "expression": "(\"estimatedMinutesMin\" IS NULL AND \"estimatedMinutesMax\" IS NULL) OR (\"estimatedMinutesMin\" IS NOT NULL AND \"estimatedMinutesMax\" IS NOT NULL AND \"estimatedMinutesMin\" > 0 AND \"estimatedMinutesMax\" >= \"estimatedMinutesMin\" AND \"estimatedMinutesMax\" <= 259200)",
+                  "name": "logisticsservicearea_minutes_valid_b75d54b1",
+                  "prefix": "logisticsservicearea_minutes_valid"
                 }
               ],
               "columns": {
@@ -18798,6 +18892,16 @@
                   "nullable": true
                 },
                 "estimatedDaysMin": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "estimatedMinutesMax": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "estimatedMinutesMin": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
@@ -18844,6 +18948,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "rateCard": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "region": {
                   "codecId": "pg/text@1",
@@ -20393,6 +20502,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "shippingDetails": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "sku": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -20707,6 +20821,11 @@
                   "expression": "\"flatFee\" >= 0 AND \"feePerProductUnit\" >= 0",
                   "name": "product_delivery_rate_nonnegative_25932cfa",
                   "prefix": "product_delivery_rate_nonnegative"
+                },
+                {
+                  "expression": "(\"estimatedMinutesMin\" IS NULL AND \"estimatedMinutesMax\" IS NULL) OR (\"estimatedMinutesMin\" IS NOT NULL AND \"estimatedMinutesMax\" IS NOT NULL AND \"estimatedMinutesMin\" > 0 AND \"estimatedMinutesMax\" >= \"estimatedMinutesMin\" AND \"estimatedMinutesMax\" <= 259200)",
+                  "name": "productdeliveryrate_minutes_valid_b75d54b1",
+                  "prefix": "productdeliveryrate_minutes_valid"
                 }
               ],
               "columns": {
@@ -20749,6 +20868,16 @@
                   "nullable": true
                 },
                 "estimatedDaysMin": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "estimatedMinutesMax": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "estimatedMinutesMin": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
@@ -21861,6 +21990,11 @@
                   "expression": "fee >= 0 AND \"estimatedDaysMin\" > 0 AND \"estimatedDaysMax\" >= \"estimatedDaysMin\"",
                   "name": "seller_delivery_price_days_valid_9625b394",
                   "prefix": "seller_delivery_price_days_valid"
+                },
+                {
+                  "expression": "(\"estimatedMinutesMin\" IS NULL AND \"estimatedMinutesMax\" IS NULL) OR (\"estimatedMinutesMin\" IS NOT NULL AND \"estimatedMinutesMax\" IS NOT NULL AND \"estimatedMinutesMin\" > 0 AND \"estimatedMinutesMax\" >= \"estimatedMinutesMin\" AND \"estimatedMinutesMax\" <= 259200)",
+                  "name": "sellerdeliveryoption_minutes_valid_b75d54b1",
+                  "prefix": "sellerdeliveryoption_minutes_valid"
                 }
               ],
               "columns": {
@@ -21900,6 +22034,16 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "estimatedMinutesMax": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "estimatedMinutesMin": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "fee": {
                   "codecId": "pg/numeric@1",
@@ -25515,7 +25659,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2b0f094f5513b596eebbc4f11f896be7ba91198db8f0cf422b8c6575e64d0caf"
+    "storageHash": "265b13a9c9a499f4831c8b22eb120737f363e704a9c6a65669c9c88829ae1613"
   },
   "execution": {
     "executionHash": "3f81733b0507fab7b3f13a6809d99c5894f9e282bb1746774696c2b336238cf9",

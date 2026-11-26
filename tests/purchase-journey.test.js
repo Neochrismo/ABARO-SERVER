@@ -1,3 +1,4 @@
+import { testShippingDetails } from './shipping-fixtures.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
@@ -187,7 +188,7 @@ test("registered seller verification → live-media listing approval → buyer c
               grade: "Grade A",
               price: "100",
               currency: "NGN",
-              unit: "KG",
+              shippingDetails: testShippingDetails, unit: "KG",
               stockQuantity: "10",
               minOrderQuantity: "1",
               originCountry: "NG",

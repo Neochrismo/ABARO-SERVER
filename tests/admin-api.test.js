@@ -1,3 +1,4 @@
+import { testShippingDetails } from './shipping-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
@@ -42,7 +43,7 @@ test('admin dashboard permissions, review workflows and audit history',async(t)=
       const response=await sell(seller,'get','/profile').expect(200);assert.equal(response.body.data.profile.verificationNote,'Registration details checked.');assert.equal(response.body.data.profile.verificationStatus,'VERIFIED');
     });
     await t.test('product review notes, resubmission, approval and suspension',async()=>{
-      product=(await sell(seller,'post','/products').send({clientDraftId:randomUUID(),categoryId:category.id,subcategoryId:sub.id,catalogueProductId:entry.id,title:'Admin fixture crop',description:'A temporary seller listing for approval tests.',price:'100',currency:'NGN',unit:'KG',stockQuantity:'20',minOrderQuantity:'1',originCountry:'NG',status:'DRAFT'}).expect(201)).body.data;products.push(product.id);
+      product=(await sell(seller,'post','/products').send({clientDraftId:randomUUID(),categoryId:category.id,subcategoryId:sub.id,catalogueProductId:entry.id,title:'Admin fixture crop',description:'A temporary seller listing for approval tests.',price:'100',currency:'NGN',shippingDetails:testShippingDetails,unit:'KG',stockQuantity:'20',minOrderQuantity:'1',originCountry:'NG',status:'DRAFT'}).expect(201)).body.data;products.push(product.id);
       await readyCameraFixtures(db,product.id,seller.id);
       product=(await sell(seller,'patch',`/products/${product.id}/status`).send({status:'ACTIVE'}).expect(200)).body.data;assert.equal(product.reviewStatus,'PENDING');
       const preview=(await sell(seller,'get',`/products/${product.id}`).expect(200)).body.data;

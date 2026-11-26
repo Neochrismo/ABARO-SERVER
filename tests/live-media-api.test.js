@@ -1,3 +1,4 @@
+import { testShippingDetails } from './shipping-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
@@ -40,7 +41,7 @@ test('live media upload, retry and listing edits', async (t) => {
     for (const u of [seller,other]) await call(u,'post','/api/seller/profile').send(profile).expect(201);
     await db.orm.public.SellerProfile.where({sellerId:seller.id}).update({verificationStatus:'VERIFIED',dashboardEnabled:true});
     catalogue = await db.orm.public.CatalogueProduct.where({ slug: 'food-crops-cereals-maize' }).include('subcategory').first();
-    metadata = { clientDraftId: randomUUID(), categoryId: catalogue.subcategory.categoryId, subcategoryId: catalogue.subcategoryId, catalogueProductId: catalogue.id, title: 'Camera fixture maize', description: 'A temporary listing for camera tests.', price: '1500.25', currency: 'NGN', unit: 'KG', stockQuantity: '50', minOrderQuantity: '1', originCountry: 'NG', status: 'DRAFT' };
+    metadata = { clientDraftId: randomUUID(), categoryId: catalogue.subcategory.categoryId, subcategoryId: catalogue.subcategoryId, catalogueProductId: catalogue.id, title: 'Camera fixture maize', description: 'A temporary listing for camera tests.', price: '1500.25', currency: 'NGN', shippingDetails: testShippingDetails, unit: 'KG', stockQuantity: '50', minOrderQuantity: '1', originCountry: 'NG', status: 'DRAFT' };
     await t.test('draft creation retries are idempotent and gallery links cannot be submitted', async () => {
       await call(seller,'post','/api/seller/products').send({ ...metadata, images: ['https://example.com/gallery.jpg'] }).expect(400);
       await call(seller,'post','/api/seller/products').send({ ...metadata, status: 'ACTIVE' }).expect(400);
@@ -50,7 +51,7 @@ test('live media upload, retry and listing edits', async (t) => {
       await call(seller,'patch',`/api/seller/products/${product.id}/status`).send({ status: 'ACTIVE' }).expect(400);
     });
     await t.test('edits enforce owner, version and reserved stock', async () => {
-      const edit = { expectedUpdatedAt: product.updatedAt, title: product.title, description: product.description, price: '1600.50', currency: 'NGN', unit: 'KG', stockQuantity: '50', minOrderQuantity: '1', originCountry: 'NG' };
+      const edit = { expectedUpdatedAt: product.updatedAt, title: product.title, description: product.description, price: '1600.50', currency: 'NGN', shippingDetails: testShippingDetails, unit: 'KG', stockQuantity: '50', minOrderQuantity: '1', originCountry: 'NG' };
       await call(other,'patch',`/api/seller/products/${product.id}`).send(edit).expect(404);
       const saved = await call(seller,'patch',`/api/seller/products/${product.id}`).send(edit).expect(200); product = saved.body.data; assert.equal(Number(product.price),1600.5);
       await call(seller,'patch',`/api/seller/products/${product.id}`).send({ ...edit, title: 'A stale different edit' }).expect(409);

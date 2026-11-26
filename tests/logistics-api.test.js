@@ -1,3 +1,4 @@
+import { testRateCard } from './shipping-fixtures.js';
 import { verificationToken } from "../src/lib/email.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -27,7 +28,7 @@ const details = {
   city: "Ikeja",
   address: "12 Synthetic Test Road",
 };
-const area = {
+const area = {rateCard:testRateCard(),
   originCountry: "NG",
   originRegion: "Lagos",
   originCity: "",

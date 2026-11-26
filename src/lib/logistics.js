@@ -1,3 +1,4 @@
+import { estimateFields, validEstimate, rateCardInput } from "./shipment.js";
 
 import { z } from "zod";
 import { removePrivate } from "./seller-verification.js";
@@ -34,14 +35,9 @@ export const detailsInput = z
       .trim()
       .regex(
         /^\+[1-9][0-9]{7,14}$/,
-        "Use an international phone number, for example +2348012345678."
+        "Use an international phone number, for example +2348012345678.",
       ),
-    contactEmail: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email()
-      .max(254),
+    contactEmail: z.string().trim().toLowerCase().email().max(254),
     description: z.string().trim().min(10).max(2000),
     country: countryInput,
     region: z.string().trim().min(1).max(100),
@@ -52,6 +48,8 @@ export const detailsInput = z
 
 const area = z
   .object({
+    ...estimateFields,
+    rateCard: rateCardInput.optional(),
     originCountry: countryInput.optional(),
     originRegion: regionInput.default(""),
     originCity: regionInput.default(""),
@@ -59,39 +57,27 @@ const area = z
     region: regionInput.default(""),
     city: regionInput.default(""),
     currency: currencyInput,
-    fee: z
-      .string()
-      .regex(
-        /^(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,2})?$/
-      ),
+    fee: z.string().regex(/^(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,2})?$/),
     estimatedDaysMin: z.number().int().min(1).max(180),
     estimatedDaysMax: z.number().int().min(1).max(180),
   })
   .strict()
-  .refine(
-    (value) =>
-      value.estimatedDaysMax >= value.estimatedDaysMin,
-    {
-      message:
-        "Maximum days must be at least minimum days.",
-      path: ["estimatedDaysMax"],
-    }
-  )
-  .refine(
-    (value) => !value.city || Boolean(value.region),
-    {
-      message: "City coverage requires a region.",
-      path: ["region"],
-    }
-  )
-  .refine(
-    (value) =>
-      !value.originCity || Boolean(value.originRegion),
-    {
-      message: "Pickup city requires a pickup region.",
-      path: ["originRegion"],
-    }
-  );
+  .refine(validEstimate, {
+    message: "Enter a valid minimum and maximum delivery time.",
+    path: ["estimatedMinutesMax"],
+  })
+  .refine((value) => value.estimatedDaysMax >= value.estimatedDaysMin, {
+    message: "Maximum days must be at least minimum days.",
+    path: ["estimatedDaysMax"],
+  })
+  .refine((value) => !value.city || Boolean(value.region), {
+    message: "City coverage requires a region.",
+    path: ["region"],
+  })
+  .refine((value) => !value.originCity || Boolean(value.originRegion), {
+    message: "Pickup city requires a pickup region.",
+    path: ["originRegion"],
+  });
 
 const folded = (value) =>
   String(value || "")
@@ -102,30 +88,43 @@ const folded = (value) =>
 
 export const areaCode = (value) =>
   `${value.originCountry || ""}:${folded(
-    value.originRegion
+    value.originRegion,
   )}:${folded(value.originCity)}>${value.country}:${folded(
-    value.region
+    value.region,
   )}:${folded(value.city)}`;
 
 export const applicationInput = z
   .object({
     details: detailsInput,
-    requestedScope: z.enum([
-      "LOCAL",
-      "NATIONAL",
-      "INTERNATIONAL",
-    ]),
+    requestedScope: z.enum(["LOCAL", "NATIONAL", "INTERNATIONAL"]),
     areas: z.array(area).min(1).max(20),
   })
   .strict()
   .superRefine((value, ctx) => {
     const codes = new Set();
+    const fleet = new Map();
+    for (const [index, route] of value.areas.entries()) {
+      for (const vehicle of route.rateCard?.vehicles || []) {
+        const specification = JSON.stringify({
+          ...vehicle,
+          fee: undefined,
+          perKg: undefined,
+        });
+        if (fleet.has(vehicle.id) && fleet.get(vehicle.id) !== specification)
+          ctx.addIssue({
+            code: "custom",
+            path: ["areas", index, "rateCard", "vehicles"],
+            message:
+              "The same vehicle tier must have identical capacity and fleet count across routes.",
+          });
+        fleet.set(vehicle.id, specification);
+      }
+    }
 
     value.areas.forEach((route, index) => {
       const baseCountry = value.details.country;
       const baseRegion = folded(value.details.region);
-      const originCountry =
-        route.originCountry || baseCountry;
+      const originCountry = route.originCountry || baseCountry;
 
       const normalizedRoute = {
         ...route,
@@ -137,8 +136,7 @@ export const applicationInput = z
       if (codes.has(code)) {
         ctx.addIssue({
           code: "custom",
-          message:
-            "Do not repeat the same service area.",
+          message: "Do not repeat the same service area.",
           path: ["areas", index],
         });
       }
@@ -146,10 +144,7 @@ export const applicationInput = z
       codes.add(code);
 
       if (value.requestedScope !== "INTERNATIONAL") {
-        if (
-          originCountry !== baseCountry ||
-          route.country !== baseCountry
-        ) {
+        if (originCountry !== baseCountry || route.country !== baseCountry) {
           ctx.addIssue({
             code: "custom",
             message:
@@ -160,22 +155,15 @@ export const applicationInput = z
       }
 
       if (value.requestedScope === "LOCAL") {
-        if (
-          !route.originRegion ||
-          folded(route.originRegion) !== baseRegion
-        ) {
+        if (!route.originRegion || folded(route.originRegion) !== baseRegion) {
           ctx.addIssue({
             code: "custom",
-            message:
-              "Local pickup coverage must stay within your base region.",
+            message: "Local pickup coverage must stay within your base region.",
             path: ["areas", index, "originRegion"],
           });
         }
 
-        if (
-          !route.region ||
-          folded(route.region) !== baseRegion
-        ) {
+        if (!route.region || folded(route.region) !== baseRegion) {
           ctx.addIssue({
             code: "custom",
             message:
@@ -217,16 +205,9 @@ export const providerFields = [
 
 function parseStoredObject(value, fallback = {}) {
   try {
-    const parsed =
-      typeof value === "string"
-        ? JSON.parse(value)
-        : value;
+    const parsed = typeof value === "string" ? JSON.parse(value) : value;
 
-    if (
-      parsed &&
-      typeof parsed === "object" &&
-      !Array.isArray(parsed)
-    ) {
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed;
     }
   } catch {
@@ -238,10 +219,7 @@ function parseStoredObject(value, fallback = {}) {
 
 function parseStoredArray(value) {
   try {
-    const parsed =
-      typeof value === "string"
-        ? JSON.parse(value)
-        : value;
+    const parsed = typeof value === "string" ? JSON.parse(value) : value;
 
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -253,10 +231,7 @@ function parseStoredArray(value) {
 // APPLICATION VIEW
 // =====================================================
 
-export function applicationView(
-  row,
-  prefix = "/api/logistics/applications"
-) {
+export function applicationView(row, prefix = "/api/logistics/applications") {
   if (!row) return null;
 
   const evidence = parseStoredObject(row.evidence);
@@ -268,7 +243,7 @@ export function applicationView(
           typeof slot === "string" &&
           file &&
           typeof file === "object" &&
-          !Array.isArray(file)
+          !Array.isArray(file),
       )
       .map(([slot, file]) => [
         slot,
@@ -276,10 +251,10 @@ export function applicationView(
           contentType: file.contentType,
           size: file.size,
           url: `${prefix}/${encodeURIComponent(
-            String(row.id)
+            String(row.id),
           )}/evidence/${encodeURIComponent(slot)}`,
         },
-      ])
+      ]),
   );
 
   return {
@@ -316,14 +291,11 @@ export const requiredLogisticsSlots = (scope) => [
 
 export async function purgeLogisticsEvidence(
   db,
-  {
-    profileId,
-    now = new Date(),
-  } = {}
+  { profileId, now = new Date() } = {},
 ) {
-  let query = db.orm.public.LogisticsApplication
-    .where((row) => row.retentionExpiresAt.lte(now))
-    .where((row) => row.purgedAt.isNull());
+  let query = db.orm.public.LogisticsApplication.where((row) =>
+    row.retentionExpiresAt.lte(now),
+  ).where((row) => row.purgedAt.isNull());
 
   if (profileId) {
     query = query.where({
@@ -331,19 +303,15 @@ export async function purgeLogisticsEvidence(
     });
   }
 
-  const rows = await query
-    .select("id", "providerId")
-    .limit(100)
-    .all();
+  const rows = await query.select("id", "providerId").limit(100).all();
 
   let purged = 0;
 
   for (const row of rows) {
     // Read the current evidence metadata.
-    const current =
-      await db.orm.public.LogisticsApplication
-        .where({ id: row.id })
-        .first();
+    const current = await db.orm.public.LogisticsApplication.where({
+      id: row.id,
+    }).first();
 
     if (
       !current ||
@@ -354,9 +322,7 @@ export async function purgeLogisticsEvidence(
       continue;
     }
 
-    const evidence = parseStoredObject(
-      current.evidence
-    );
+    const evidence = parseStoredObject(current.evidence);
 
     const files = Object.values(evidence);
 
@@ -371,11 +337,7 @@ export async function purgeLogisticsEvidence(
     let deletionFailed = false;
 
     for (const file of files) {
-      if (
-        !file ||
-        typeof file.key !== "string" ||
-        !file.key
-      ) {
+      if (!file || typeof file.key !== "string" || !file.key) {
         deletionFailed = true;
         break;
       }
@@ -395,16 +357,15 @@ export async function purgeLogisticsEvidence(
     }
 
     await db.transaction(async (tx) => {
-      await tx.orm.public.LogisticsProvider
-        .where({ id: row.providerId })
+      await tx.orm.public.LogisticsProvider.where({ id: row.providerId })
         .forNoKeyUpdate()
         .first();
 
-      const locked =
-        await tx.orm.public.LogisticsApplication
-          .where({ id: row.id })
-          .forNoKeyUpdate()
-          .first();
+      const locked = await tx.orm.public.LogisticsApplication.where({
+        id: row.id,
+      })
+        .forNoKeyUpdate()
+        .first();
 
       if (
         !locked ||
@@ -421,18 +382,14 @@ export async function purgeLogisticsEvidence(
         return;
       }
 
-      await tx.orm.public.LogisticsApplication
-        .where({ id: row.id })
-        .update({
-          evidence: "{}",
-          purgedAt: now,
-          activeKey: null,
-          state: ["DRAFT", "PENDING"].includes(
-            locked.state
-          )
-            ? "EXPIRED"
-            : locked.state,
-        });
+      await tx.orm.public.LogisticsApplication.where({ id: row.id }).update({
+        evidence: "{}",
+        purgedAt: now,
+        activeKey: null,
+        state: ["DRAFT", "PENDING"].includes(locked.state)
+          ? "EXPIRED"
+          : locked.state,
+      });
 
       await audit(
         tx,
@@ -440,7 +397,7 @@ export async function purgeLogisticsEvidence(
         "LOGISTICS_EVIDENCE_PURGE",
         "LogisticsApplication",
         row.id,
-        {}
+        {},
       );
 
       purged++;

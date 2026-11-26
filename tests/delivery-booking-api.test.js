@@ -1,3 +1,4 @@
+import { testShippingDetails, testRateCard } from './shipping-fixtures.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
@@ -136,7 +137,7 @@ test("provider checkout, direct delivery, private chat and booking lifecycle", a
       description: "Synthetic booking listing for checkout testing.",
       price: "100",
       currency: "NGN",
-      unit: "KG",
+      shippingDetails:JSON.stringify(testShippingDetails), unit: "KG",
       stockQuantity: "20",
       reservedQuantity: "0",
       minOrderQuantity: "1",
@@ -163,7 +164,7 @@ test("provider checkout, direct delivery, private chat and booking lifecycle", a
       dashboardEnabled: true,
       isActive: true,
     });
-    const fields = {
+    const fields = {rateCard:JSON.stringify(testRateCard()),
       originCountry: "NG",
       originRegion: "Lagos",
       originCity: "",
@@ -439,7 +440,7 @@ test("provider checkout, direct delivery, private chat and booking lifecycle", a
           grade: "",
           price: "100",
           currency: "NGN",
-          unit: "KG",
+          shippingDetails:JSON.stringify(testShippingDetails), unit: "KG",
           unitLabel: "",
           stockQuantity: "20",
           minOrderQuantity: "1",

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2b0f094f5513b596eebbc4f11f896be7ba91198db8f0cf422b8c6575e64d0caf'>;
+  StorageHashBase<'265b13a9c9a499f4831c8b22eb120737f363e704a9c6a65669c9c88829ae1613'>;
 export type ExecutionHash =
   ExecutionHashBase<'3f81733b0507fab7b3f13a6809d99c5894f9e282bb1746774696c2b336238cf9'>;
 export type ProfileHash =
@@ -1859,6 +1859,8 @@ export namespace Models {
     destinationCode: FieldOutputTypes['public']['LogisticsServiceArea']['destinationCode'];
     estimatedDaysMax: FieldOutputTypes['public']['LogisticsServiceArea']['estimatedDaysMax'];
     estimatedDaysMin: FieldOutputTypes['public']['LogisticsServiceArea']['estimatedDaysMin'];
+    estimatedMinutesMax: FieldOutputTypes['public']['LogisticsServiceArea']['estimatedMinutesMax'];
+    estimatedMinutesMin: FieldOutputTypes['public']['LogisticsServiceArea']['estimatedMinutesMin'];
     fee: FieldOutputTypes['public']['LogisticsServiceArea']['fee'];
     id: FieldOutputTypes['public']['LogisticsServiceArea']['id'];
     isActive: FieldOutputTypes['public']['LogisticsServiceArea']['isActive'];
@@ -1866,6 +1868,7 @@ export namespace Models {
     originCountry: FieldOutputTypes['public']['LogisticsServiceArea']['originCountry'];
     originRegion: FieldOutputTypes['public']['LogisticsServiceArea']['originRegion'];
     providerId: FieldOutputTypes['public']['LogisticsServiceArea']['providerId'];
+    rateCard: FieldOutputTypes['public']['LogisticsServiceArea']['rateCard'];
     region: FieldOutputTypes['public']['LogisticsServiceArea']['region'];
     updatedAt: FieldOutputTypes['public']['LogisticsServiceArea']['updatedAt'];
     provider: public_LogisticsProvider;
@@ -2023,6 +2026,7 @@ export namespace Models {
     reviewedAt: FieldOutputTypes['public']['Product']['reviewedAt'];
     reviewedById: FieldOutputTypes['public']['Product']['reviewedById'];
     sellerId: FieldOutputTypes['public']['Product']['sellerId'];
+    shippingDetails: FieldOutputTypes['public']['Product']['shippingDetails'];
     sku: FieldOutputTypes['public']['Product']['sku'];
     slug: FieldOutputTypes['public']['Product']['slug'];
     status: FieldOutputTypes['public']['Product']['status'];
@@ -2061,6 +2065,8 @@ export namespace Models {
     destinationCode: FieldOutputTypes['public']['ProductDeliveryRate']['destinationCode'];
     estimatedDaysMax: FieldOutputTypes['public']['ProductDeliveryRate']['estimatedDaysMax'];
     estimatedDaysMin: FieldOutputTypes['public']['ProductDeliveryRate']['estimatedDaysMin'];
+    estimatedMinutesMax: FieldOutputTypes['public']['ProductDeliveryRate']['estimatedMinutesMax'];
+    estimatedMinutesMin: FieldOutputTypes['public']['ProductDeliveryRate']['estimatedMinutesMin'];
     feePerProductUnit: FieldOutputTypes['public']['ProductDeliveryRate']['feePerProductUnit'];
     flatFee: FieldOutputTypes['public']['ProductDeliveryRate']['flatFee'];
     id: FieldOutputTypes['public']['ProductDeliveryRate']['id'];
@@ -2171,6 +2177,8 @@ export namespace Models {
     currency: FieldOutputTypes['public']['SellerDeliveryOption']['currency'];
     estimatedDaysMax: FieldOutputTypes['public']['SellerDeliveryOption']['estimatedDaysMax'];
     estimatedDaysMin: FieldOutputTypes['public']['SellerDeliveryOption']['estimatedDaysMin'];
+    estimatedMinutesMax: FieldOutputTypes['public']['SellerDeliveryOption']['estimatedMinutesMax'];
+    estimatedMinutesMin: FieldOutputTypes['public']['SellerDeliveryOption']['estimatedMinutesMin'];
     fee: FieldOutputTypes['public']['SellerDeliveryOption']['fee'];
     id: FieldOutputTypes['public']['SellerDeliveryOption']['id'];
     isActive: FieldOutputTypes['public']['SellerDeliveryOption']['isActive'];
@@ -3640,6 +3648,12 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['id', 'currency'] },
               ];
               indexes: readonly [
+                {
+                  readonly name: 'DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a';
+                  readonly prefix: 'DeliveryPlan_logisticsProviderId_bookingStatus_idx';
+                  readonly columns: readonly ['logisticsProviderId', 'bookingStatus'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'DeliveryPlan_logisticsProviderId_idx_ed94dd6a';
                   readonly prefix: 'DeliveryPlan_logisticsProviderId_idx';
@@ -6189,6 +6203,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly estimatedMinutesMax: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly estimatedMinutesMin: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly fee: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
@@ -6234,6 +6260,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rateCard: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly region: {
@@ -7385,6 +7417,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly shippingDetails: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly sku: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -7607,6 +7645,18 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly estimatedDaysMin: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly estimatedMinutesMax: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly estimatedMinutesMin: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
@@ -8440,6 +8490,18 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly estimatedMinutesMax: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly estimatedMinutesMin: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly fee: {
@@ -14310,6 +14372,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly estimatedMinutesMax: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly estimatedMinutesMin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly fee: {
                 readonly nullable: true;
                 readonly type: {
@@ -14340,6 +14410,10 @@ type ContractBase = Omit<
               };
               readonly providerId: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rateCard: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly region: {
@@ -14380,6 +14454,8 @@ type ContractBase = Omit<
                 readonly destinationCode: { readonly column: 'destinationCode' };
                 readonly estimatedDaysMax: { readonly column: 'estimatedDaysMax' };
                 readonly estimatedDaysMin: { readonly column: 'estimatedDaysMin' };
+                readonly estimatedMinutesMax: { readonly column: 'estimatedMinutesMax' };
+                readonly estimatedMinutesMin: { readonly column: 'estimatedMinutesMin' };
                 readonly fee: { readonly column: 'fee' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
@@ -14387,6 +14463,7 @@ type ContractBase = Omit<
                 readonly originCountry: { readonly column: 'originCountry' };
                 readonly originRegion: { readonly column: 'originRegion' };
                 readonly providerId: { readonly column: 'providerId' };
+                readonly rateCard: { readonly column: 'rateCard' };
                 readonly region: { readonly column: 'region' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -15339,6 +15416,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly shippingDetails: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly sku: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -15529,6 +15610,7 @@ type ContractBase = Omit<
                 readonly reviewedAt: { readonly column: 'reviewedAt' };
                 readonly reviewedById: { readonly column: 'reviewedById' };
                 readonly sellerId: { readonly column: 'sellerId' };
+                readonly shippingDetails: { readonly column: 'shippingDetails' };
                 readonly sku: { readonly column: 'sku' };
                 readonly slug: { readonly column: 'slug' };
                 readonly status: { readonly column: 'status' };
@@ -15568,6 +15650,14 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly estimatedDaysMin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly estimatedMinutesMax: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly estimatedMinutesMin: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -15632,6 +15722,8 @@ type ContractBase = Omit<
                 readonly destinationCode: { readonly column: 'destinationCode' };
                 readonly estimatedDaysMax: { readonly column: 'estimatedDaysMax' };
                 readonly estimatedDaysMin: { readonly column: 'estimatedDaysMin' };
+                readonly estimatedMinutesMax: { readonly column: 'estimatedMinutesMax' };
+                readonly estimatedMinutesMin: { readonly column: 'estimatedMinutesMin' };
                 readonly feePerProductUnit: { readonly column: 'feePerProductUnit' };
                 readonly flatFee: { readonly column: 'flatFee' };
                 readonly id: { readonly column: 'id' };
@@ -16249,6 +16341,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly estimatedMinutesMax: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly estimatedMinutesMin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly fee: {
                 readonly nullable: false;
                 readonly type: {
@@ -16310,6 +16410,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly estimatedDaysMax: { readonly column: 'estimatedDaysMax' };
                 readonly estimatedDaysMin: { readonly column: 'estimatedDaysMin' };
+                readonly estimatedMinutesMax: { readonly column: 'estimatedMinutesMax' };
+                readonly estimatedMinutesMin: { readonly column: 'estimatedMinutesMin' };
                 readonly fee: { readonly column: 'fee' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };

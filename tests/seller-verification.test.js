@@ -1,3 +1,4 @@
+import { testShippingDetails } from './shipping-fixtures.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID, createHash } from "node:crypto";
@@ -132,7 +133,7 @@ test("private seller verification and atomic listing quota", async (t) => {
           description: "Temporary verification quota test listing.",
           price: "100",
           currency: "NGN",
-          unit: "KG",
+          shippingDetails: testShippingDetails, unit: "KG",
           stockQuantity: "100000",
           minOrderQuantity: "1",
           originCountry: "NG",

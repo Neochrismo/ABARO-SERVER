@@ -485,6 +485,9 @@ model ListingQuotaEvent {
 
 // Seller-provided delivery services: a single fee per seller sub-order.
 model SellerDeliveryOption {
+  estimatedMinutesMin Int?
+  estimatedMinutesMax Int?
+  @@check(expression: sql`("estimatedMinutesMin" IS NULL AND "estimatedMinutesMax" IS NULL) OR ("estimatedMinutesMin" IS NOT NULL AND "estimatedMinutesMax" IS NOT NULL AND "estimatedMinutesMin" > 0 AND "estimatedMinutesMax" >= "estimatedMinutesMin" AND "estimatedMinutesMax" <= 259200)`, name: "sellerdeliveryoption_minutes_valid")
   id String @id @onCreate(uuid())
   profileId String
   profile SellerProfile @relation(fields: [profileId], references: [id], onDelete: Restrict)
@@ -626,6 +629,8 @@ enum ListingDeliveryMode {
 }
 
 model Product {
+  // Validated per-selling-unit shipment specifications; no media bytes.
+  shippingDetails String?
   deliveryMode ListingDeliveryMode @default(FLEXIBLE)
   reviewStatus     ListingReviewStatus @default(DRAFT)
   reviewNote       String?
@@ -706,6 +711,9 @@ model Product {
 // be a country code (NG) or a more specific code (NG:Kano). Rates are
 // snapshots only; checkout must confirm a current quote before payment.
 model ProductDeliveryRate {
+  estimatedMinutesMin Int?
+  estimatedMinutesMax Int?
+  @@check(expression: sql`("estimatedMinutesMin" IS NULL AND "estimatedMinutesMax" IS NULL) OR ("estimatedMinutesMin" IS NOT NULL AND "estimatedMinutesMax" IS NOT NULL AND "estimatedMinutesMin" > 0 AND "estimatedMinutesMax" >= "estimatedMinutesMin" AND "estimatedMinutesMax" <= 259200)`, name: "productdeliveryrate_minutes_valid")
   id                  String             @id @onCreate(uuid())
   productId           String
   currency            String
@@ -1041,6 +1049,11 @@ model LogisticsApplication {
 }
 
 model LogisticsServiceArea {
+  // Approved vehicle capacities, rate bands and handling charges.
+  rateCard String?
+  estimatedMinutesMin Int?
+  estimatedMinutesMax Int?
+  @@check(expression: sql`("estimatedMinutesMin" IS NULL AND "estimatedMinutesMax" IS NULL) OR ("estimatedMinutesMin" IS NOT NULL AND "estimatedMinutesMax" IS NOT NULL AND "estimatedMinutesMin" > 0 AND "estimatedMinutesMax" >= "estimatedMinutesMin" AND "estimatedMinutesMax" <= 259200)`, name: "logisticsservicearea_minutes_valid")
   originCountry String?
   originRegion String?
   originCity String?
@@ -1151,6 +1164,7 @@ model DeliveryPlan {
   @@unique([id, sellerOrderId, currency])
   @@unique([id, currency])
   @@index([logisticsProviderId, selectedAt])
+  @@index([logisticsProviderId, bookingStatus])
   @@check(expression: sql`"quotedAmount" >= 0 AND "checkoutAmount" >= 0 AND "providerCreditAmount" >= 0 AND "checkoutAmount" <= "quotedAmount"`, name: "delivery_plan_amounts_valid")
   @@check(expression: sql`("chargeMode" = 'PAID_ON_PLATFORM' AND "checkoutAmount" = "quotedAmount") OR ("chargeMode" <> 'PAID_ON_PLATFORM' AND "checkoutAmount" = 0)`, name: "delivery_plan_collection_matches_mode")
   @@check(expression: sql`("logisticsProviderId" IS NULL AND "providerCreditAmount" = 0) OR ("logisticsProviderId" IS NOT NULL AND "providerCreditAmount" = "quotedAmount")`, name: "delivery_plan_provider_credit_matches_quote")

@@ -78,6 +78,9 @@ export async function requireLogisticsDashboard(
     throw logisticsDashboardError();
   }
 
+  // Use the same lock order as checkout: account first, then provider.
+  if (lock)
+    await db.orm.public.User.where({ id: userId }).forNoKeyUpdate().first();
   let query = db.orm.public.LogisticsProvider.where({ userId });
 
   if (lock) {

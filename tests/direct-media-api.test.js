@@ -1,3 +1,4 @@
+import { testShippingDetails } from './shipping-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
@@ -20,7 +21,7 @@ test('direct uploads, concurrent media limits and idempotent submission',async(t
  try{
   seller=await account();other=await account();for(const u of [seller,other])await call(u,'post','/profile').send({name:u.name,kind:'INDIVIDUAL',displayName:'Direct upload test farm',description:'Temporary direct upload test.',country:'NG',state:'Lagos',lga:'Ikeja'}).expect(201);
   await db.orm.public.SellerProfile.where({sellerId:seller.id}).update({verificationStatus:'VERIFIED',dashboardEnabled:true});
-  const catalogue=await db.orm.public.CatalogueProduct.where({slug:'food-crops-cereals-maize'}).include('subcategory').first();base={categoryId:catalogue.subcategory.categoryId,subcategoryId:catalogue.subcategoryId,catalogueProductId:catalogue.id,title:'Direct fixture maize',description:'A temporary direct upload listing.',price:'100',currency:'NGN',unit:'KG',stockQuantity:'10',minOrderQuantity:'1',originCountry:'NG',status:'DRAFT'};
+  const catalogue=await db.orm.public.CatalogueProduct.where({slug:'food-crops-cereals-maize'}).include('subcategory').first();base={categoryId:catalogue.subcategory.categoryId,subcategoryId:catalogue.subcategoryId,catalogueProductId:catalogue.id,title:'Direct fixture maize',description:'A temporary direct upload listing.',price:'100',currency:'NGN',shippingDetails:testShippingDetails,unit:'KG',stockQuantity:'10',minOrderQuantity:'1',originCountry:'NG',status:'DRAFT'};
   product=(await call(seller,'post','/products').send({...base,clientDraftId:randomUUID()}).expect(201)).body.data;products.push(product.id);
   await t.test('one request validates, stores and acknowledges a live photo; retries are idempotent',async()=>{
    const bytes=await photo(250),meta=metadata(bytes,'image/jpeg; charset=binary');

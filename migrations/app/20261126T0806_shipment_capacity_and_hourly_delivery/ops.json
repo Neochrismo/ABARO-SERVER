@@ -1,0 +1,671 @@
+[
+  {
+    "id": "column.public.LogisticsServiceArea.estimatedMinutesMax",
+    "label": "Add column \"estimatedMinutesMax\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedMinutesMax",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedMinutesMax\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "estimatedMinutesMax"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedMinutesMax\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedMinutesMax\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"estimatedMinutesMax\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedMinutesMax\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "estimatedMinutesMax"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedMinutesMax\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedMinutesMax\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "estimatedMinutesMax",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.estimatedMinutesMin",
+    "label": "Add column \"estimatedMinutesMin\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedMinutesMin",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedMinutesMin\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "estimatedMinutesMin"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedMinutesMin\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedMinutesMin\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"estimatedMinutesMin\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedMinutesMin\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "estimatedMinutesMin"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedMinutesMin\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedMinutesMin\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "estimatedMinutesMin",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LogisticsServiceArea.rateCard",
+    "label": "Add column \"rateCard\" to \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rateCard",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rateCard\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "rateCard"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"rateCard\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rateCard\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD COLUMN \"rateCard\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rateCard\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "rateCard"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"rateCard\" on \"LogisticsServiceArea\""
+        }
+      },
+      {
+        "description": "verify column \"rateCard\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LogisticsServiceArea",
+          "rateCard",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.shippingDetails",
+    "label": "Add column \"shippingDetails\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "shippingDetails",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"shippingDetails\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "shippingDetails"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"shippingDetails\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"shippingDetails\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"shippingDetails\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"shippingDetails\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "shippingDetails"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"shippingDetails\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"shippingDetails\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "shippingDetails",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductDeliveryRate.estimatedMinutesMax",
+    "label": "Add column \"estimatedMinutesMax\" to \"ProductDeliveryRate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedMinutesMax",
+        "table": "ProductDeliveryRate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedMinutesMax\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductDeliveryRate",
+          "estimatedMinutesMax"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedMinutesMax\" on \"ProductDeliveryRate\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedMinutesMax\"",
+        "sql": "ALTER TABLE \"public\".\"ProductDeliveryRate\" ADD COLUMN \"estimatedMinutesMax\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedMinutesMax\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductDeliveryRate",
+          "estimatedMinutesMax"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedMinutesMax\" on \"ProductDeliveryRate\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedMinutesMax\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductDeliveryRate",
+          "estimatedMinutesMax",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductDeliveryRate.estimatedMinutesMin",
+    "label": "Add column \"estimatedMinutesMin\" to \"ProductDeliveryRate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedMinutesMin",
+        "table": "ProductDeliveryRate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedMinutesMin\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductDeliveryRate",
+          "estimatedMinutesMin"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedMinutesMin\" on \"ProductDeliveryRate\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedMinutesMin\"",
+        "sql": "ALTER TABLE \"public\".\"ProductDeliveryRate\" ADD COLUMN \"estimatedMinutesMin\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedMinutesMin\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductDeliveryRate",
+          "estimatedMinutesMin"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedMinutesMin\" on \"ProductDeliveryRate\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedMinutesMin\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductDeliveryRate",
+          "estimatedMinutesMin",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerDeliveryOption.estimatedMinutesMax",
+    "label": "Add column \"estimatedMinutesMax\" to \"SellerDeliveryOption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedMinutesMax",
+        "table": "SellerDeliveryOption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedMinutesMax\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerDeliveryOption",
+          "estimatedMinutesMax"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedMinutesMax\" on \"SellerDeliveryOption\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedMinutesMax\"",
+        "sql": "ALTER TABLE \"public\".\"SellerDeliveryOption\" ADD COLUMN \"estimatedMinutesMax\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedMinutesMax\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerDeliveryOption",
+          "estimatedMinutesMax"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedMinutesMax\" on \"SellerDeliveryOption\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedMinutesMax\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerDeliveryOption",
+          "estimatedMinutesMax",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SellerDeliveryOption.estimatedMinutesMin",
+    "label": "Add column \"estimatedMinutesMin\" to \"SellerDeliveryOption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedMinutesMin",
+        "table": "SellerDeliveryOption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedMinutesMin\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerDeliveryOption",
+          "estimatedMinutesMin"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedMinutesMin\" on \"SellerDeliveryOption\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedMinutesMin\"",
+        "sql": "ALTER TABLE \"public\".\"SellerDeliveryOption\" ADD COLUMN \"estimatedMinutesMin\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedMinutesMin\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SellerDeliveryOption",
+          "estimatedMinutesMin"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedMinutesMin\" on \"SellerDeliveryOption\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedMinutesMin\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SellerDeliveryOption",
+          "estimatedMinutesMin",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.LogisticsServiceArea.logisticsservicearea_minutes_valid_b75d54b1",
+    "label": "Add check constraint \"logisticsservicearea_minutes_valid_b75d54b1\" on \"LogisticsServiceArea\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "logisticsservicearea_minutes_valid_b75d54b1",
+        "table": "LogisticsServiceArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"logisticsservicearea_minutes_valid_b75d54b1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "logisticsservicearea_minutes_valid_b75d54b1",
+          "public",
+          "\"public\".\"LogisticsServiceArea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"logisticsservicearea_minutes_valid_b75d54b1\" on \"LogisticsServiceArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"logisticsservicearea_minutes_valid_b75d54b1\"",
+        "sql": "ALTER TABLE \"public\".\"LogisticsServiceArea\" ADD CONSTRAINT \"logisticsservicearea_minutes_valid_b75d54b1\" CHECK ((\"estimatedMinutesMin\" IS NULL AND \"estimatedMinutesMax\" IS NULL) OR (\"estimatedMinutesMin\" IS NOT NULL AND \"estimatedMinutesMax\" IS NOT NULL AND \"estimatedMinutesMin\" > 0 AND \"estimatedMinutesMax\" >= \"estimatedMinutesMin\" AND \"estimatedMinutesMax\" <= 259200))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"logisticsservicearea_minutes_valid_b75d54b1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "logisticsservicearea_minutes_valid_b75d54b1",
+          "public",
+          "\"public\".\"LogisticsServiceArea\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ProductDeliveryRate.productdeliveryrate_minutes_valid_b75d54b1",
+    "label": "Add check constraint \"productdeliveryrate_minutes_valid_b75d54b1\" on \"ProductDeliveryRate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "productdeliveryrate_minutes_valid_b75d54b1",
+        "table": "ProductDeliveryRate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"productdeliveryrate_minutes_valid_b75d54b1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productdeliveryrate_minutes_valid_b75d54b1",
+          "public",
+          "\"public\".\"ProductDeliveryRate\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"productdeliveryrate_minutes_valid_b75d54b1\" on \"ProductDeliveryRate\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"productdeliveryrate_minutes_valid_b75d54b1\"",
+        "sql": "ALTER TABLE \"public\".\"ProductDeliveryRate\" ADD CONSTRAINT \"productdeliveryrate_minutes_valid_b75d54b1\" CHECK ((\"estimatedMinutesMin\" IS NULL AND \"estimatedMinutesMax\" IS NULL) OR (\"estimatedMinutesMin\" IS NOT NULL AND \"estimatedMinutesMax\" IS NOT NULL AND \"estimatedMinutesMin\" > 0 AND \"estimatedMinutesMax\" >= \"estimatedMinutesMin\" AND \"estimatedMinutesMax\" <= 259200))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"productdeliveryrate_minutes_valid_b75d54b1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "productdeliveryrate_minutes_valid_b75d54b1",
+          "public",
+          "\"public\".\"ProductDeliveryRate\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.SellerDeliveryOption.sellerdeliveryoption_minutes_valid_b75d54b1",
+    "label": "Add check constraint \"sellerdeliveryoption_minutes_valid_b75d54b1\" on \"SellerDeliveryOption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "sellerdeliveryoption_minutes_valid_b75d54b1",
+        "table": "SellerDeliveryOption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"sellerdeliveryoption_minutes_valid_b75d54b1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "sellerdeliveryoption_minutes_valid_b75d54b1",
+          "public",
+          "\"public\".\"SellerDeliveryOption\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"sellerdeliveryoption_minutes_valid_b75d54b1\" on \"SellerDeliveryOption\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"sellerdeliveryoption_minutes_valid_b75d54b1\"",
+        "sql": "ALTER TABLE \"public\".\"SellerDeliveryOption\" ADD CONSTRAINT \"sellerdeliveryoption_minutes_valid_b75d54b1\" CHECK ((\"estimatedMinutesMin\" IS NULL AND \"estimatedMinutesMax\" IS NULL) OR (\"estimatedMinutesMin\" IS NOT NULL AND \"estimatedMinutesMax\" IS NOT NULL AND \"estimatedMinutesMin\" > 0 AND \"estimatedMinutesMax\" >= \"estimatedMinutesMin\" AND \"estimatedMinutesMax\" <= 259200))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"sellerdeliveryoption_minutes_valid_b75d54b1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "sellerdeliveryoption_minutes_valid_b75d54b1",
+          "public",
+          "\"public\".\"SellerDeliveryOption\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DeliveryPlan.DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a",
+    "label": "Create index \"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\" on \"DeliveryPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a",
+        "table": "DeliveryPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\"",
+        "sql": "CREATE INDEX \"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\" ON \"public\".\"DeliveryPlan\" (\"logisticsProviderId\", \"bookingStatus\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\" exists on \"DeliveryPlan\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DeliveryPlan_logisticsProviderId_bookingStatus_idx_13d03f9a\"",
+          "i",
+          "I",
+          "\"public\".\"DeliveryPlan\"",
+          "btree",
+          "[\"logisticsProviderId\",\"bookingStatus\"]"
+        ]
+      }
+    ]
+  }
+]

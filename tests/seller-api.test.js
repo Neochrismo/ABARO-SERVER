@@ -1,3 +1,4 @@
+import { testShippingDetails } from './shipping-fixtures.js';
 import { readyCameraFixtures } from './camera-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,7 +56,7 @@ test('seller onboarding and listing ownership', async (t) => {
       assert.equal(completed.body.data.profile.lga, profile.lga);
       await send(seller, 'get', '/products').expect(200);
     });
-    const offer = () => ({ categoryId: catalogue.subcategory.categoryId, subcategoryId: catalogue.subcategoryId, catalogueProductId: catalogue.id, title: 'Test maize listing', description: 'Maize offered by a temporary test seller.', grade: 'Grade A', price: '1500.25', currency: 'NGN', unit: 'KG', stockQuantity: '50.125', minOrderQuantity: '1', originCountry: 'NG', status: 'DRAFT' });
+    const offer = () => ({ categoryId: catalogue.subcategory.categoryId, subcategoryId: catalogue.subcategoryId, catalogueProductId: catalogue.id, title: 'Test maize listing', description: 'Maize offered by a temporary test seller.', grade: 'Grade A', price: '1500.25', currency: 'NGN', shippingDetails: testShippingDetails, unit: 'KG', stockQuantity: '50.125', minOrderQuantity: '1', originCountry: 'NG', status: 'DRAFT' });
     await t.test('validates decimals, inventory and caller-controlled ownership', async () => {
       for (const extra of [{ price: '0' }, { price: '1.234' }, { stockQuantity: '-1' }, { stockQuantity: 'invalid', status: 'ACTIVE' }, { stockQuantity: '1.0001', status: 'ACTIVE' }, { stockQuantity: '0', status: 'ACTIVE' }, { sellerId: other.id }, { subcategoryId: randomUUID() }, { reservedQuantity: '0' }, { isFeatured: true }]) {
         await send(seller, 'post', '/products').send({ ...offer(), ...extra }).expect(400);
