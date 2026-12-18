@@ -41,7 +41,8 @@ Run npm run test:auth for integration tests. They create one uniquely named disp
 account at example.invalid, verify session behavior and remove that account and its sessions.
 They do not delete other accounts. No real email or SMS is sent.
 
-Email/phone verification, password recovery, seller onboarding and authenticated
+Password reset and change: see EMAIL-AND-SECURITY.md (POST /api/auth/password-reset/request,
+/password-reset/confirm and /change-password). Seller onboarding and authenticated
 checkout endpoints are not implemented in this step. Registration keeps verification
 fields at their existing unverified defaults. Terms acceptance is validated on this
 request, but a versioned legal-consent history is not stored by this schema.
