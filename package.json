@@ -53,7 +53,9 @@
     "test:reviews": "node --import ./tests/local-storage-setup.js --test --test-isolation=none tests/reviews-api.test.js",
     "test:discovery": "node --import ./tests/local-storage-setup.js --test --test-isolation=none tests/discovery-api.test.js",
     "test:purchase-journey": "node --import ./tests/local-storage-setup.js --test --test-isolation=none tests/purchase-journey.test.js",
-    "test:notification-race": "node --import ./tests/local-storage-setup.js --test --test-isolation=none tests/case-notification-race.test.js"
+    "test:notification-race": "node --import ./tests/local-storage-setup.js --test --test-isolation=none tests/case-notification-race.test.js",
+    "test:password-reset": "node --import ./tests/local-storage-setup.js --test --test-isolation=none tests/password-reset.test.js",
+    "accounts:purge-unverified": "node scripts/purge-unverified-accounts.js"
   },
   "name": "nostra-server",
   "version": "1.0.0",
@@ -62,5 +64,8 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
 }

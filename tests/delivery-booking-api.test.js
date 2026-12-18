@@ -440,7 +440,7 @@ test("provider checkout, direct delivery, private chat and booking lifecycle", a
           grade: "",
           price: "100",
           currency: "NGN",
-          shippingDetails:JSON.stringify(testShippingDetails), unit: "KG",
+          shippingDetails: testShippingDetails, unit: "KG",
           unitLabel: "",
           stockQuantity: "20",
           minOrderQuantity: "1",

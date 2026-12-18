@@ -1,5 +1,14 @@
 import { ShopError } from "./shop-settings.js";
 
+// Turnstile action names. Each form renders its widget with its own action so a
+// token solved for one form cannot be replayed against another.
+export const BOT_ACTIONS = Object.freeze({
+  login: "login",
+  register: "register",
+  resendVerification: "resend_verification",
+  passwordReset: "password_reset",
+});
+
 export function loginBotOptions(env = process.env) {
   const required =
     env.LOGIN_BOT_CHECK_REQUIRED === "true" ||
@@ -10,11 +19,35 @@ export function loginBotOptions(env = process.env) {
   };
 }
 
-export async function verifyLoginBot(
-  input,
-  { env = process.env, fetcher = fetch } = {},
-) {
-  const options = loginBotOptions(env);
+// Registration, verification resends and password-reset requests send email to
+// an address the caller chooses. Their check is switched on separately so it
+// can be enabled only once the website renders the widget on those forms.
+export function signupBotOptions(env = process.env) {
+  const required = env.SIGNUP_BOT_CHECK_REQUIRED === "true";
+  return {
+    required,
+    siteKey: required ? env.TURNSTILE_SITE_KEY || null : null,
+  };
+}
+
+export function botCheckOptions(env = process.env) {
+  const login = loginBotOptions(env);
+  const forms = signupBotOptions(env);
+  return {
+    ...login,
+    forms: {
+      required: forms.required,
+      siteKey: forms.siteKey,
+      actions: {
+        register: BOT_ACTIONS.register,
+        resendVerification: BOT_ACTIONS.resendVerification,
+        passwordReset: BOT_ACTIONS.passwordReset,
+      },
+    },
+  };
+}
+
+async function verifyBot(input, options, action, env, fetcher) {
   if (!options.required) return;
   const fail = (message, code = "BOT_CHECK_REQUIRED", status = 403) => {
     throw new ShopError(code, message, status);
@@ -61,11 +94,28 @@ export async function verifyLoginBot(
   });
   if (
     result?.success !== true ||
-    result.action !== "login" ||
+    result.action !== action ||
     !hosts.includes(result.hostname)
   )
     fail(
       "The security check expired or failed. Please complete it again.",
       "BOT_CHECK_FAILED",
     );
+}
+
+export async function verifyLoginBot(
+  input,
+  { env = process.env, fetcher = fetch } = {},
+) {
+  return verifyBot(input, loginBotOptions(env), BOT_ACTIONS.login, env, fetcher);
+}
+
+export async function verifyFormBot(
+  input,
+  action,
+  { env = process.env, fetcher = fetch } = {},
+) {
+  if (!Object.values(BOT_ACTIONS).includes(action) || action === BOT_ACTIONS.login)
+    throw new Error("Unknown bot-check action.");
+  return verifyBot(input, signupBotOptions(env), action, env, fetcher);
 }

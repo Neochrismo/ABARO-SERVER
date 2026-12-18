@@ -1,6 +1,12 @@
 import { normalizePhoneInput } from "../lib/phone-number.js";
 import { verifyEmailChallenge } from "../lib/email-verification.js";
-import { loginBotOptions, verifyLoginBot } from "../lib/login-bot-check.js";
+import {
+  BOT_ACTIONS,
+  botCheckOptions,
+  verifyFormBot,
+  verifyLoginBot,
+} from "../lib/login-bot-check.js";
+import { completePasswordReset } from "../lib/password-reset.js";
 import {
   findSession,
   requireOrigin,
@@ -8,7 +14,12 @@ import {
   isUniqueError,
 } from "../middleware/session.js";
 
-import { issueVerification } from "../lib/email.js";
+import {
+  issuePasswordReset,
+  issueVerification,
+  queueEmail,
+} from "../lib/email.js";
+import { ShopError } from "../lib/shop-settings.js";
 
 import { hashPassword, verifyPassword } from "../lib/passwords.js";
 
@@ -48,6 +59,9 @@ const registerInput = z
     termsAgreed: z.literal(true),
 
     accountType: z.enum(["BUYER", "SELLER", "LOGISTICS"]).default("BUYER"),
+
+    humanConfirmed: z.boolean().optional(),
+    botToken: z.string().max(2048).optional(),
   })
   .strict();
 
@@ -61,7 +75,29 @@ const loginInput = z
   })
   .strict();
 
-const resendInput = z.object({ email }).strict();
+const botFields = {
+  humanConfirmed: z.boolean().optional(),
+  botToken: z.string().max(2048).optional(),
+};
+
+const resendInput = z.object({ email, ...botFields }).strict();
+
+const resetRequestInput = z.object({ email, ...botFields }).strict();
+
+const resetConfirmInput = z
+  .object({
+    id: z.string().uuid(),
+    token: z.string().regex(/^[a-f0-9]{64}$/i),
+    password,
+  })
+  .strict();
+
+const changePasswordInput = z
+  .object({
+    currentPassword: z.string().min(1).max(128),
+    newPassword: password,
+  })
+  .strict();
 
 const verificationInput = z.union([
   z.object({ token: z.string().regex(/^[a-f0-9]{64}$/i) }).strict(),
@@ -157,7 +193,7 @@ export function authRouter({ db, origins }) {
 
   router.use(requireOrigin(origins));
   router.get("/login-options", (_req, res) => {
-    res.set("Cache-Control", "no-store").json({ data: loginBotOptions() });
+    res.set("Cache-Control", "no-store").json({ data: botCheckOptions() });
   });
 
   // ----------------------------------------------
@@ -277,6 +313,7 @@ export function authRouter({ db, origins }) {
 
   router.post("/register", limiter, async (req, res) => {
     const input = registerInput.parse(req.body);
+    await verifyFormBot(input, BOT_ACTIONS.register);
 
     const passwordHash = await hashPassword(input.password);
 
@@ -455,6 +492,7 @@ export function authRouter({ db, origins }) {
 
   router.post("/resend-verification", limiter, async (req, res) => {
     const input = resendInput.parse(req.body);
+    await verifyFormBot(input, BOT_ACTIONS.resendVerification);
 
     await db.transaction(async (tx) => {
       const user = await tx.orm.public.User.where({
@@ -496,6 +534,150 @@ export function authRouter({ db, origins }) {
       },
     });
   });
+
+  // ----------------------------------------------
+  // REQUEST PASSWORD RESET
+  // ----------------------------------------------
+
+  router.post("/password-reset/request", limiter, async (req, res) => {
+    const input = resetRequestInput.parse(req.body);
+    await verifyFormBot(input, BOT_ACTIONS.passwordReset);
+
+    await db.transaction(async (tx) => {
+      const user = await tx.orm.public.User.where({
+        email: input.email,
+      }).first();
+
+      if (user?.isActive) {
+        await issuePasswordReset(tx, user);
+      }
+    });
+
+    // Do not disclose whether an account exists.
+    res.json({
+      data: {
+        message:
+          "If an account uses this address, a password reset link has been sent. Check your inbox and spam folder.",
+      },
+    });
+  });
+
+  // ----------------------------------------------
+  // CONFIRM PASSWORD RESET
+  // ----------------------------------------------
+
+  router.post("/password-reset/confirm", limiter, async (req, res) => {
+    const input = resetConfirmInput.parse(req.body);
+    const passwordHash = await hashPassword(input.password);
+
+    const result = await completePasswordReset(db, {
+      id: input.id,
+      token: input.token,
+      passwordHash,
+    });
+
+    if (!result.ok) return fail(res, 400, result.code, result.message);
+
+    // Every session was revoked, including any on this browser.
+    res.clearCookie(cookieName, cookieOptions());
+
+    res.json({
+      data: {
+        message: "Password changed. Sign in with your new password.",
+        email: result.email,
+      },
+    });
+  });
+
+  // ----------------------------------------------
+  // CHANGE PASSWORD (SIGNED IN)
+  // ----------------------------------------------
+
+  router.post(
+    "/change-password",
+    limiter,
+    requireSession(db),
+    async (req, res) => {
+      const input = changePasswordInput.parse(req.body);
+
+      const valid = await verifyPassword(
+        req.account.passwordHash,
+        input.currentPassword,
+      );
+
+      if (!valid) {
+        return fail(
+          res,
+          401,
+          "INVALID_CREDENTIALS",
+          "Your current password is incorrect.",
+        );
+      }
+
+      const passwordHash = await hashPassword(input.newPassword);
+      const current = await findSession(db, req);
+
+      await db.transaction(async (tx) => {
+        const now = new Date();
+
+        const user = await tx.orm.public.User.where({ id: req.account.id })
+          .forNoKeyUpdate()
+          .first();
+
+        // Another request changed the password after it was checked.
+        if (user.passwordHash !== req.account.passwordHash) {
+          throw new ShopError(
+            "PASSWORD_CHANGED",
+            "Your password was just changed. Sign in again.",
+            409,
+          );
+        }
+
+        await tx.orm.public.User.where({ id: user.id }).update({
+          passwordHash,
+        });
+
+        // Sign out every other device; keep this session.
+        await tx.orm.public.RefreshToken.where({ userId: user.id })
+          .where((session) => session.revokedAt.isNull())
+          .where((session) => session.id.neq(current.id))
+          .updateAll({ revokedAt: now });
+
+        await tx.orm.public.OtpCode.where({
+          userId: user.id,
+          purpose: "PASSWORD_RESET",
+        })
+          .where((code) => code.consumedAt.isNull())
+          .updateAll({ consumedAt: now });
+
+        await tx.orm.public.AuditLog.create({
+          actorId: user.id,
+          action: "PASSWORD_CHANGE",
+          entityType: "User",
+          entityId: user.id,
+          details: JSON.stringify({}),
+        });
+
+        await queueEmail(tx, {
+          userId: user.id,
+          eventKey: `password-changed:${current.id}:${now.getTime()}`,
+          kind: "UPDATE",
+          payload: {
+            title: "Your ABAROVIA password was changed",
+            href: "/login",
+            detail:
+              "Your password was changed and your other devices were signed out. If you did not do this, reset your password straight away and contact customer support.",
+          },
+        });
+      });
+
+      res.json({
+        data: {
+          message: "Password changed. Your other devices were signed out.",
+        },
+      });
+    },
+  );
 
   return router;
 }

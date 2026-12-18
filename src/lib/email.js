@@ -21,7 +21,10 @@ const RETRY_MAX_MS = 60 * 60 * 1000;
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
-const EMAIL_KINDS = new Set(["VERIFY", "UPDATE"]);
+const PASSWORD_RESET_EXPIRY_MS = 30 * 60 * 1000;
+const PASSWORD_RESET_COOLDOWN_MS = 60 * 1000;
+
+const EMAIL_KINDS = new Set(["VERIFY", "UPDATE", "PASSWORD_RESET"]);
 
 const fail = (code, message, status = 409) => {
   throw new ShopError(code, message, status);
@@ -109,6 +112,86 @@ export function verificationCodeHash(id, code, env = process.env) {
   return createHmac("sha256", Buffer.from(verificationToken(id, env), "hex"))
     .update(`abarovia-email-code-hash-v1:${code}`)
     .digest("hex");
+}
+
+// ==================================================
+// PASSWORD RESET TOKEN
+// ==================================================
+
+// Derived from the server key and the reset record's ID, so the raw token is
+// never stored: the database keeps only its SHA-256 hash.
+export function passwordResetToken(id, env = process.env) {
+  const key = env.EMAIL_TOKEN_KEY || env.VERIFICATION_ENCRYPTION_KEY;
+
+  if (!/^[a-f0-9]{64}$/i.test(key || "")) {
+    fail(
+      "EMAIL_SETUP_REQUIRED",
+      "Password reset is not configured yet. Please contact support.",
+      503,
+    );
+  }
+
+  return createHmac("sha256", Buffer.from(key, "hex"))
+    .update(`abaro-password-reset-v1:${id}`)
+    .digest("hex");
+}
+
+export async function issuePasswordReset(tx, user, env = process.env) {
+  const now = new Date();
+
+  const currentUser = await tx.orm.public.User.where({ id: user.id })
+    .forNoKeyUpdate()
+    .first();
+
+  if (!currentUser?.isActive || !currentUser.email) return false;
+
+  const last = await tx.orm.public.OtpCode.where({
+    userId: currentUser.id,
+    channel: "EMAIL",
+    purpose: "PASSWORD_RESET",
+  })
+    .orderBy((code) => code.createdAt.desc())
+    .first();
+
+  if (
+    last &&
+    new Date(last.createdAt).getTime() >
+      now.getTime() - PASSWORD_RESET_COOLDOWN_MS
+  ) {
+    return false;
+  }
+
+  const id = randomUUID();
+  // Validate configuration before invalidating earlier links.
+  const token = passwordResetToken(id, env);
+
+  await tx.orm.public.OtpCode.where({
+    userId: currentUser.id,
+    channel: "EMAIL",
+    purpose: "PASSWORD_RESET",
+  })
+    .where((code) => code.consumedAt.isNull())
+    .updateAll({ consumedAt: now });
+
+  await tx.orm.public.OtpCode.create({
+    id,
+    userId: currentUser.id,
+    channel: "EMAIL",
+    purpose: "PASSWORD_RESET",
+    destination: currentUser.email,
+    codeHash: tokenHash(token),
+    expiresAt: new Date(now.getTime() + PASSWORD_RESET_EXPIRY_MS),
+    maxAttempts: 5,
+  });
+
+  await queueEmail(tx, {
+    userId: currentUser.id,
+    eventKey: `password-reset:${id}`,
+    kind: "PASSWORD_RESET",
+    payload: { resetId: id },
+  });
+
+  return true;
 }
 
 async function ensureEmailOtp(tx, record, env = process.env) {
@@ -332,6 +415,36 @@ export function emailContent(row, { origin, token, code } = {}) {
         "ABAROVIA Team",
       ].join("\n"),
       html: `<div style="font-family:Arial,sans-serif;color:#183329;max-width:560px;margin:auto;padding:28px"><h1 style="color:#065f46">Verify your ABAROVIA email</h1><p>Enter this verification code on the website:</p><p style="font-size:34px;font-weight:bold;letter-spacing:8px;background:#ecfdf5;padding:18px;text-align:center">${code}</p><p>Or use this button to verify automatically:</p><p style="margin:28px 0"><a href="${verificationUrl}" style="background:#065f46;color:#fff;padding:15px 24px;text-decoration:none;border-radius:8px;display:inline-block;font-weight:bold">Verify email</a></p><p>The code and button expire in 30 minutes. After verification, sign in with your email and password.</p><p>If you did not create an ABAROVIA account, ignore this email.</p><p>ABAROVIA Team</p></div>`,
+    };
+  }
+
+  if (row.kind === "PASSWORD_RESET") {
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/i.test(token)) {
+      throw new Error("Invalid password reset token.");
+    }
+
+    if (!validUuid(payload.resetId)) {
+      throw new Error("Invalid password reset record.");
+    }
+
+    // The fragment keeps the token out of server logs and Referer headers.
+    const resetUrl = `${origin}/reset-password/#id=${payload.resetId}&token=${token}`;
+
+    return {
+      subject: "Reset your ABAROVIA password",
+      text: [
+        "We received a request to reset the password for your ABAROVIA account.",
+        "",
+        "Open this link to choose a new password:",
+        resetUrl,
+        "",
+        "The link expires in 30 minutes and can only be used once. Resetting your password signs you out on every device.",
+        "",
+        "If you did not ask to reset your password, you can ignore this email. Your password will not change.",
+        "",
+        "ABAROVIA Team",
+      ].join("\n"),
+      html: `<div style="font-family:Arial,sans-serif;color:#183329;max-width:560px;margin:auto;padding:28px"><h1 style="color:#065f46">Reset your ABAROVIA password</h1><p>We received a request to reset the password for your ABAROVIA account.</p><p style="margin:28px 0"><a href="${resetUrl}" style="background:#065f46;color:#fff;padding:15px 24px;text-decoration:none;border-radius:8px;display:inline-block;font-weight:bold">Choose a new password</a></p><p>The link expires in 30 minutes and can only be used once. Resetting your password signs you out on every device.</p><p>If you did not ask to reset your password, ignore this email. Your password will not change.</p><p>ABAROVIA Team</p></div>`,
     };
   }
 
@@ -623,6 +736,28 @@ export async function processEmails(
         token = verificationToken(record.id, env);
         await ensureEmailOtp(tx, record, env);
         code = verificationCode(record.id, env);
+      } else if (row.kind === "PASSWORD_RESET") {
+        const record = validUuid(payload.resetId)
+          ? await tx.orm.public.OtpCode.where({ id: payload.resetId }).first()
+          : null;
+
+        if (
+          !record ||
+          record.userId !== user.id ||
+          record.purpose !== "PASSWORD_RESET" ||
+          record.consumedAt ||
+          new Date(record.expiresAt) <= new Date() ||
+          record.destination !== user.email
+        ) {
+          await tx.orm.public.EmailOutbox.where({ id: row.id }).update({
+            failedAt: new Date(),
+          });
+
+          failed++;
+          return;
+        }
+
+        token = passwordResetToken(record.id, env);
       } else if (row.kind === "UPDATE") {
         if (!user.emailVerifiedAt) {
           await tx.orm.public.EmailOutbox.where({ id: row.id }).update({

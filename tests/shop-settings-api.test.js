@@ -1,3 +1,4 @@
+import { testShippingDetails } from './shipping-fixtures.js';
 import { readyCameraFixtures } from './camera-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -76,7 +77,7 @@ test('shop settings and reviewed changes', async (t) => {
     });
     await t.test('custom units appear with the actual label and selected subcategory', async () => {
       catalogue = await db.orm.public.CatalogueProduct.where({ slug: 'food-crops-cereals-maize' }).include('subcategory').first();
-      const listing = { categoryId: catalogue.subcategory.categoryId, subcategoryId: catalogue.subcategoryId, catalogueProductId: catalogue.id, title: 'Cartons of maize', description: 'Maize supplied in cartons for a temporary test.', price: '1250.50', currency: 'NGN', unit: 'OTHER', stockQuantity: '10', minOrderQuantity: '1', originCountry: 'NG', status: 'DRAFT' };
+      const listing = { categoryId: catalogue.subcategory.categoryId, subcategoryId: catalogue.subcategoryId, catalogueProductId: catalogue.id, title: 'Cartons of maize', description: 'Maize supplied in cartons for a temporary test.', price: '1250.50', currency: 'NGN', unit: 'OTHER', shippingDetails: testShippingDetails, stockQuantity: '10', minOrderQuantity: '1', originCountry: 'NG', status: 'DRAFT' };
       await call(seller, 'post', '/api/seller/products').send(listing).expect(400);
       const response = await call(seller, 'post', '/api/seller/products').send({ ...listing, unitLabel: 'carton' }).expect(201);
       listingId = response.body.data.id;
